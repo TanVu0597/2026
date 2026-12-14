@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Góc Thơ · Trúc Linh</title>
+<meta name="claude:search" content="Danh sách bài thơ xếp theo tập thơ và lọc theo chủ đề như thiên nhiên, quê hương, giảng đường.">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="description" content="Danh sách bài thơ xếp theo tập thơ và lọc theo chủ đề như thiên nhiên, quê hương, giảng đường.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/story.css">
+</head>
+<body class="story">
+<div class="progress" aria-hidden="true"></div>
+<div class="curtain" aria-hidden="true"></div>
+<a class="skip" href="#main">Bỏ qua, đến nội dung</a>
+<div class="sample">Bản giao diện mẫu: tên, thơ và thông tin đều là nội dung minh hoạ, sẽ thay bằng nội dung thật.</div>
+<!-- ===== Partial: _Header ===== -->
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M6 26C6 13 15 5 28 4c-1 13-9 22-22 22z"/><path d="M6 26 20 12" stroke="#4F6B4A" stroke-width="1.4" fill="none"/></svg>Trúc Linh</a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="nav">Mục lục</button>
+    <nav id="nav" class="nav" aria-label="Điều hướng chính"><ul><li><a href="index.html">Trang chủ</a></li><li><a href="tho.html" aria-current=page>Góc Thơ</a></li><li><a href="van-hoc.html">Văn học & Giảng dạy</a></li><li><a href="gioi-thieu.html">Tiểu sử & Tác phẩm</a></li><li><a href="lien-he.html">Liên hệ</a></li></ul></nav>
+  </div>
+</header>
+<!-- ===== /_Header ===== -->
+<main id="main">
+<div class="wrap">
+  <header class="page-head reveal"><h1>Góc <span class="sc write">Thơ</span></h1><p>Những bài thơ viết trong nhiều mùa, xếp theo chủ đề và theo tập.</p></header>
+  <h2 class="label" style="font-size:14px">Theo tập thơ</h2>
+  <div class="collections">
+    <div class="coll reveal"><span class="label">2019 · <span data-count="42">42</span> bài</span><h3>Lá non</h3><p>Những bài thơ đầu tay, viết về vườn nhà và mẹ.</p></div>
+    <div class="coll reveal"><span class="label">2022 · <span data-count="38">38</span> bài</span><h3>Mùa chưa gọi tên</h3><p>Giữa giảng đường và những cơn mưa tháng Bảy.</p></div>
+    <div class="coll reveal"><span class="label">2025 · <span data-count="35">35</span> bài</span><h3>Thềm rêu</h3><p>Tĩnh lặng, chậm rãi, viết cho những buổi chiều.</p></div>
+  </div>
+  <h2 class="label" style="font-size:14px">Theo chủ đề</h2>
+  <div class="filters" role="group" aria-label="Lọc theo chủ đề"><button data-f="all" aria-pressed="true">Tất cả</button><button data-f="thien-nhien" aria-pressed="false">Thiên nhiên</button><button data-f="que-huong" aria-pressed="false">Quê hương</button><button data-f="giang-duong" aria-pressed="false">Giảng đường</button><button data-f="gia-dinh" aria-pressed="false">Gia đình</button><button data-f="tinh-lang" aria-pressed="false">Tĩnh lặng</button></div>
+  <div class="cards three"><a class="card reveal" href="bai-tho.html" data-topic="thien-nhien">
+  <span class="tag">Thiên nhiên</span>
+  <h3>Mùa lá non</h3>
+  <p class="excerpt">Sáng nay vườn nhà thức dậy
+nghe lá non gọi nắng về</p>
+  <span class="label meta">Tập “Lá non” · 03/2026<span class="hrt" aria-label="trái tim"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.4C.9 8 3 4.5 6.6 4.5c2.1 0 3.5 1.1 4.4 2.6.9-1.5 2.3-2.6 4.4-2.6 3.6 0 5.7 3.5 4.2 7.1C19.5 16.4 12 21 12 21z"/></svg></span></span>
+</a><a class="card reveal" href="bai-tho.html" data-topic="giang-duong">
+  <span class="tag">Giảng đường</span>
+  <h3>Bảng đen và phấn trắng</h3>
+  <p class="excerpt">Phấn rơi như mưa bụi
+trên vai áo tháng mười</p>
+  <span class="label meta">Tập “Mùa chưa gọi tên” · 11/2025<span class="hrt" aria-label="trái tim"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.4C.9 8 3 4.5 6.6 4.5c2.1 0 3.5 1.1 4.4 2.6.9-1.5 2.3-2.6 4.4-2.6 3.6 0 5.7 3.5 4.2 7.1C19.5 16.4 12 21 12 21z"/></svg></span></span>
+</a><a class="card reveal" href="bai-tho.html" data-topic="que-huong">
+  <span class="tag">Quê hương</span>
+  <h3>Thư gửi sông Hương</h3>
+  <p class="excerpt">Sông vẫn chảy như ngày xưa
+chỉ người qua cầu đã khác</p>
+  <span class="label meta">Tập “Thềm rêu” · 08/2025<span class="hrt" aria-label="trái tim"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.4C.9 8 3 4.5 6.6 4.5c2.1 0 3.5 1.1 4.4 2.6.9-1.5 2.3-2.6 4.4-2.6 3.6 0 5.7 3.5 4.2 7.1C19.5 16.4 12 21 12 21z"/></svg></span></span>
+</a><a class="card reveal" href="bai-tho.html" data-topic="tinh-lang">
+  <span class="tag">Tĩnh lặng</span>
+  <h3>Trà chiều</h3>
+  <p class="excerpt">Chén trà nguội trên bàn
+một nửa buổi chiều chưa uống</p>
+  <span class="label meta">Tập “Thềm rêu” · 06/2025<span class="hrt" aria-label="trái tim"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.4C.9 8 3 4.5 6.6 4.5c2.1 0 3.5 1.1 4.4 2.6.9-1.5 2.3-2.6 4.4-2.6 3.6 0 5.7 3.5 4.2 7.1C19.5 16.4 12 21 12 21z"/></svg></span></span>
+</a><a class="card reveal" href="bai-tho.html" data-topic="thien-nhien">
+  <span class="tag">Thiên nhiên</span>
+  <h3>Mưa tháng Bảy</h3>
+  <p class="excerpt">Mưa không gõ cửa
+mưa chỉ ngồi bên ngoài như người quen cũ</p>
+  <span class="label meta">Tập “Mùa chưa gọi tên” · 07/2024<span class="hrt" aria-label="trái tim"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.4C.9 8 3 4.5 6.6 4.5c2.1 0 3.5 1.1 4.4 2.6.9-1.5 2.3-2.6 4.4-2.6 3.6 0 5.7 3.5 4.2 7.1C19.5 16.4 12 21 12 21z"/></svg></span></span>
+</a><a class="card reveal" href="bai-tho.html" data-topic="gia-dinh">
+  <span class="tag">Gia đình</span>
+  <h3>Lời ru cho con</h3>
+  <p class="excerpt">À ơi, con ngủ cho ngoan
+ngoài kia trăng cũng đang tròn giấc mơ</p>
+  <span class="label meta">Tập “Lá non” · 02/2024<span class="hrt" aria-label="trái tim"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.4C.9 8 3 4.5 6.6 4.5c2.1 0 3.5 1.1 4.4 2.6.9-1.5 2.3-2.6 4.4-2.6 3.6 0 5.7 3.5 4.2 7.1C19.5 16.4 12 21 12 21z"/></svg></span></span>
+</a></div>
+</div>
+</main>
+<!-- ===== Partial: _Footer ===== -->
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><p class="foot-quote"><span class="sc">Viết chậm thôi,</span><br>để chữ kịp thở<span class="hrt" aria-label="trái tim"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.4C.9 8 3 4.5 6.6 4.5c2.1 0 3.5 1.1 4.4 2.6.9-1.5 2.3-2.6 4.4-2.6 3.6 0 5.7 3.5 4.2 7.1C19.5 16.4 12 21 12 21z"/></svg></span></p><p>Thơ, văn chương và những ghi chép bên bục giảng.</p></div>
+      <div><b>Đọc</b><ul><li><a href="tho.html">Góc Thơ</a></li><li><a href="van-hoc.html">Văn học &amp; Giảng dạy</a></li><li><a href="gioi-thieu.html">Tác phẩm đã in</a></li></ul></div>
+      <div><b>Kết nối</b><ul><li><a href="lien-he.html">Gửi lời nhắn</a></li><li><a href="https://www.facebook.com/">Facebook</a></li><li><a href="https://www.youtube.com/">YouTube</a></li></ul></div>
+    </div>
+    <p class="copy">© 2026 Trúc Linh. Mọi sáng tác thuộc bản quyền tác giả.</p>
+  </div>
+</footer>
+<!-- ===== /_Footer ===== -->
+<script src="js/site.js"></script>
+<script src="js/story.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liên hệ · Trúc Linh</title>
+<meta name="claude:search" content="Form gửi lời nhắn cho độc giả, sinh viên, đồng nghiệp và thông tin liên hệ của nhà thơ.">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="description" content="Form gửi lời nhắn cho độc giả, sinh viên, đồng nghiệp và thông tin liên hệ của nhà thơ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/story.css">
+</head>
+<body class="story" data-leaves="5">
+<div class="progress" aria-hidden="true"></div>
+<div class="curtain" aria-hidden="true"></div>
+<a class="skip" href="#main">Bỏ qua, đến nội dung</a>
+<div class="sample">Bản giao diện mẫu: tên, thơ và thông tin đều là nội dung minh hoạ, sẽ thay bằng nội dung thật.</div>
+<!-- ===== Partial: _Header ===== -->
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M6 26C6 13 15 5 28 4c-1 13-9 22-22 22z"/><path d="M6 26 20 12" stroke="#4F6B4A" stroke-width="1.4" fill="none"/></svg>Trúc Linh</a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="nav">Mục lục</button>
+    <nav id="nav" class="nav" aria-label="Điều hướng chính"><ul><li><a href="index.html">Trang chủ</a></li><li><a href="tho.html">Góc Thơ</a></li><li><a href="van-hoc.html">Văn học & Giảng dạy</a></li><li><a href="gioi-thieu.html">Tiểu sử & Tác phẩm</a></li><li><a href="lien-he.html" aria-current=page>Liên hệ</a></li></ul></nav>
+  </div>
+</header>
+<!-- ===== /_Header ===== -->
+<main id="main">
+<div class="wrap">
+  <header class="page-head reveal"><h1><span class="sc write">Liên hệ</span><span class="hrt" aria-label="trái tim"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.4C.9 8 3 4.5 6.6 4.5c2.1 0 3.5 1.1 4.4 2.6.9-1.5 2.3-2.6 4.4-2.6 3.6 0 5.7 3.5 4.2 7.1C19.5 16.4 12 21 12 21z"/></svg></span></h1><p>Độc giả, sinh viên hay đồng nghiệp, xin cứ để lại vài dòng. Tôi sẽ đọc và hồi âm khi có thể.</p></header>
+  <div class="contact">
+    <form id="contact-form" class="reveal" novalidate>
+      <div class="row2">
+        <div class="field"><label for="f-name">Họ và tên</label><input id="f-name" name="name" required autocomplete="name"></div>
+        <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required autocomplete="email"></div>
+      </div>
+      <div class="field"><label for="f-who">Bạn là</label>
+        <select id="f-who" name="who"><option>Độc giả</option><option>Sinh viên</option><option>Đồng nghiệp, hợp tác</option><option>Khác</option></select></div>
+      <div class="field"><label for="f-msg">Lời nhắn</label><textarea id="f-msg" name="message" required></textarea></div>
+      <div><button class="btn" type="submit">Gửi lời nhắn</button></div>
+      <p id="form-note" class="form-note" role="status" hidden></p>
+    </form>
+    <aside class="reveal">
+      <ul class="info-list">
+        <li><b>Email</b>email@tenmien.vn</li>
+        <li><b>Nơi công tác</b>Khoa Ngữ văn (tên trường sẽ điền sau)</li>
+        <li><b>Mạng xã hội</b><a href="https://www.facebook.com/">Facebook</a> · <a href="https://www.youtube.com/">YouTube</a></li>
+        <li><b>Mời giao lưu, ra mắt sách</b>Vui lòng ghi rõ thời gian, địa điểm trong lời nhắn.</li>
+      </ul>
+    </aside>
+  </div>
+</div>
+</main>
+<!-- ===== Partial: _Footer ===== -->
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><p class="foot-quote"><span class="sc">Viết chậm thôi,</span><br>để chữ kịp thở<span class="hrt" aria-label="trái tim"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.4C.9 8 3 4.5 6.6 4.5c2.1 0 3.5 1.1 4.4 2.6.9-1.5 2.3-2.6 4.4-2.6 3.6 0 5.7 3.5 4.2 7.1C19.5 16.4 12 21 12 21z"/></svg></span></p><p>Thơ, văn chương và những ghi chép bên bục giảng.</p></div>
+      <div><b>Đọc</b><ul><li><a href="tho.html">Góc Thơ</a></li><li><a href="van-hoc.html">Văn học &amp; Giảng dạy</a></li><li><a href="gioi-thieu.html">Tác phẩm đã in</a></li></ul></div>
+      <div><b>Kết nối</b><ul><li><a href="lien-he.html">Gửi lời nhắn</a></li><li><a href="https://www.facebook.com/">Facebook</a></li><li><a href="https://www.youtube.com/">YouTube</a></li></ul></div>
+    </div>
+    <p class="copy">© 2026 Trúc Linh. Mọi sáng tác thuộc bản quyền tác giả.</p>
+  </div>
+</footer>
+<!-- ===== /_Footer ===== -->
+<script src="js/site.js"></script>
+<script src="js/story.js"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trúc Linh · Thơ và văn chương</title>
+<meta name="claude:search" content="Trang chủ website cá nhân của một nhà thơ kiêm giảng viên văn: đề từ thơ, lời giới thiệu, thơ mới, bài viết và tập thơ đã in. Giao diện tối giản trên nền giấy kem với điểm nhấn xanh lá nhạt.">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="description" content="Trang chủ website cá nhân của một nhà thơ kiêm giảng viên văn: đề từ thơ, lời giới thiệu, thơ mới, bài viết và tập thơ đã in. Giao diện tối giản trên nền giấy kem với điểm nhấn xanh lá nhạt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/story.css">
+</head>
+<body class="story home" data-leaves="14">
+<div class="progress" aria-hidden="true"></div>
+<div class="curtain" aria-hidden="true"></div>
+<a class="skip" href="#main">Bỏ qua, đến nội dung</a>
+<div class="sample">Bản giao diện mẫu: tên, thơ và thông tin đều là nội dung minh hoạ, sẽ thay bằng nội dung thật.</div>
+<!-- ===== Partial: _Header ===== -->
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M6 26C6 13 15 5 28 4c-1 13-9 22-22 22z"/><path d="M6 26 20 12" stroke="#4F6B4A" stroke-width="1.4" fill="none"/></svg>Trúc Linh</a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="nav">Mục lục</button>
+    <nav id="nav" class="nav" aria-label="Điều hướng chính"><ul><li><a href="index.html" aria-current=page>Trang chủ</a></li><li><a href="tho.html">Góc Thơ</a></li><li><a href="van-hoc.html">Văn học & Giảng dạy</a></li><li><a href="gioi-thieu.html">Tiểu sử & Tác phẩm</a></li><li><a href="lien-he.html">Liên hệ</a></li></ul></nav>
+  </div>
+</header>
+<!-- ===== /_Header ===== -->
+<main id="main">
+<section class="wrap hero">
+  <div class="hero-text">
+    <p class="greet label" id="greet">Chào bạn, người đọc thơ.</p>
+    <p class="epigraph" id="verse" aria-live="polite">“Tôi gieo một chữ vào đất
+chờ mùa sau mọc thành cây.”</p>
+    <p class="epigraph-by"><span class="hrt" aria-label="trái tim"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.4C.9 8 3 4.5 6.6 4.5c2.1 0 3.5 1.1 4.4 2.6.9-1.5 2.3-2.6 4.4-2.6 3.6 0 5.7 3.5 4.2 7.1C19.5 16.4 12 21 12 21z"/></svg></span> <span id="verse-by">Trích “Mùa lá non”</span> · <button class="verse-btn" id="verse-next" type="button">Một câu thơ khác ↻</button></p>
+    <div class="intro">
+      <p>Xin chào, tôi là Trúc Linh, người viết thơ và dạy văn. Nơi đây lưu giữ những bài thơ, những trang phê bình và vài ghi chép nhỏ từ giảng đường.</p>
+      <div class="btns"><a class="btn" href="tho.html">Đọc thơ</a><a class="btn ghost" href="gioi-thieu.html">Về tôi</a></div>
+    </div>
+  </div>
+  <div class="hero-photos" id="hero-art">
+    <div class="ph hp1"><img src="img/hoa-sen.jpg" alt="Bình hoa sen hồng" width="540" height="500" loading="lazy" decoding="async"></div>
+    <div class="ph hp2"><img src="img/tulip.jpg" alt="Cành tulip trắng trong nắng" width="308" height="555" loading="lazy" decoding="async"></div>
+    <div class="ph hp3"><img src="img/lan-chuong.jpg" alt="Khăn thêu hoa lan chuông" width="535" height="525" loading="lazy" decoding="async"></div>
+    <span class="watermark" aria-hidden="true">thơ</span>
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="sec-head"><h2>Thơ <span class="sc write">mới viết</span></h2><a class="more" href="tho.html">Tất cả bài thơ</a></div>
+  <div class="cards three"><a class="card reveal" href="bai-tho.html">
+  <span class="tag">Thiên nhiên</span>
+  <h3>Mùa lá non</h3>
+  <p class="excerpt">Sáng nay vườn nhà thức dậy
+nghe lá non gọi nắng về</p>
+  <span class="label meta">Tập “Lá non” · 03/2026<span class="hrt" aria-label="trái tim"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.4C.9 8 3 4.5 6.6 4.5c2.1 0 3.5 1.1 4.4 2.6.9-1.5 2.3-2.6 4.4-2.6 3.6 0 5.7 3.5 4.2 7.1C19.5 16.4 12 21 12 21z"/></svg></span></span>
+</a><a class="card reveal" href="bai-tho.html">
+  <span class="tag">Giảng đường</span>
+  <h3>Bảng đen và phấn trắng</h3>
+  <p class="excerpt">Phấn rơi như mưa bụi
+trên vai áo tháng mười</p>
+  <span class="label meta">Tập “Mùa chưa gọi tên” · 11/2025<span class="hrt" aria-label="trái tim"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.4C.9 8 3 4.5 6.6 4.5c2.1 0 3.5 1.1 4.4 2.6.9-1.5 2.3-2.6 4.4-2.6 3.6 0 5.7 3.5 4.2 7.1C19.5 16.4 12 21 12 21z"/></svg></span></span>
+</a><a class="card reveal" href="bai-tho.html">
+  <span class="tag">Quê hương</span>
+  <h3>Thư gửi sông Hương</h3>
+  <p class="excerpt">Sông vẫn chảy như ngày xưa
+chỉ người qua cầu đã khác</p>
+  <span class="label meta">Tập “Thềm rêu” · 08/2025<span class="hrt" aria-label="trái tim"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.4C.9 8 3 4.5 6.6 4.5c2.1 0 3.5 1.1 4.4 2.6.9-1.5 2.3-2.6 4.4-2.6 3.6 0 5.7 3.5 4.2 7.1C19.5 16.4 12 21 12 21z"/></svg></span></span>
+</a></div>
+</section>
+
+<section class="band section">
+  <div class="wrap">
+    <div class="sec-head"><h2>Văn học &amp; <span class="sc write">Giảng dạy</span></h2><a class="more" href="van-hoc.html">Xem thêm bài viết</a></div>
+    <ul class="essay-list"><li class="reveal"><a href="cau-chuyen.html"><span class="label">Tản văn · 14/12/2026</span><div><h3>Ngôi nhà màu xanh</h3><p>Hoa nở có mùa, đời người có lúc. Ghi chép về một ngôi nhà nhỏ sơn màu lá non.</p></div></a></li><li class="reveal"><a href="bai-viet.html"><span class="label">Phê bình · 02/12/2026</span><div><h3>Khoảng lặng trong thơ: khi chữ biết dừng</h3><p>Về những dấu chấm, những chỗ xuống dòng và sức nặng của điều không nói ra.</p></div></a></li><li class="reveal"><a href="bai-viet.html"><span class="label">Giảng dạy · 18/11/2026</span><div><h3>Đọc lại Truyện Kiều cùng sinh viên năm nhất</h3><p>Ghi chép từ một học kỳ: cách để một tác phẩm cổ điển chạm được vào người trẻ hôm nay.</p></div></a></li></ul>
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="sec-head"><h2>Tập thơ <span class="sc write">đã in</span></h2><a class="more" href="gioi-thieu.html#sach">Tiểu sử &amp; tác phẩm</a></div>
+  <div class="books">
+    <div class="book reveal"><div class="cover c1"><b>Lá non</b><small>Thơ · 2019</small></div></div>
+    <div class="book reveal"><div class="cover c2"><b>Mùa chưa gọi tên</b><small>Thơ · 2022</small></div></div>
+    <div class="book reveal"><div class="cover c3"><b>Thềm rêu</b><small>Thơ · 2025</small></div></div>
+    <div class="book reveal"><div class="cover c4"><b>Đọc chậm</b><small>Tiểu luận · 2026</small></div></div>
+  </div>
+</section>
+</main>
+<!-- ===== Partial: _Footer ===== -->
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><p class="foot-quote"><span class="sc">Viết chậm thôi,</span><br>để chữ kịp thở<span class="hrt" aria-label="trái tim"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.4C.9 8 3 4.5 6.6 4.5c2.1 0 3.5 1.1 4.4 2.6.9-1.5 2.3-2.6 4.4-2.6 3.6 0 5.7 3.5 4.2 7.1C19.5 16.4 12 21 12 21z"/></svg></span></p><p>Thơ, văn chương và những ghi chép bên bục giảng.</p></div>
+      <div><b>Đọc</b><ul><li><a href="tho.html">Góc Thơ</a></li><li><a href="van-hoc.html">Văn học &amp; Giảng dạy</a></li><li><a href="gioi-thieu.html">Tác phẩm đã in</a></li></ul></div>
+      <div><b>Kết nối</b><ul><li><a href="lien-he.html">Gửi lời nhắn</a></li><li><a href="https://www.facebook.com/">Facebook</a></li><li><a href="https://www.youtube.com/">YouTube</a></li></ul></div>
+    </div>
+    <p class="copy">© 2026 Trúc Linh. Mọi sáng tác thuộc bản quyền tác giả.</p>
+  </div>
+</footer>
+<!-- ===== /_Footer ===== -->
+<script src="js/site.js"></script>
+<script src="js/story.js"></script>
+</body>
+</html>
