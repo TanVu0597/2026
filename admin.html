@@ -35,6 +35,7 @@ button:disabled{opacity:.5;cursor:default}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:0 0 16px}
 .thumbs figure{margin:0}.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;background:var(--bg)}
 .thumbs div{display:flex;gap:4px;margin-top:4px}.thumbs button{flex:1;padding:4px}
+#c-prev{display:block;max-width:100%;max-height:360px;border-radius:10px;margin:0 0 16px;background:#000}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 #msg{position:sticky;top:8px;z-index:2;background:#3b0f1c;color:#fff;border-radius:10px;padding:12px 16px;margin-bottom:16px}
 #msg.err{background:#a3141f}
@@ -84,6 +85,20 @@ button:disabled{opacity:.5;cursor:default}
    <div class="row"><button class="main" id="save">Lưu kỷ niệm</button><button type="button" id="cancel" hidden>Hủy sửa</button></div>
   </form>
   <section class="box"><h2>Đã lưu (<span id="n">0</span>)</h2><div id="list"></div></section>
+  <form class="box" id="c-form">
+   <h2 id="c-head">Thêm clip vào Reels</h2>
+   <div class="two">
+    <label>Ngày <input type="date" id="c-date" required></label>
+    <label>Giai đoạn <input id="c-stage" list="stages" maxlength="80"></label>
+   </div>
+   <label>Tiêu đề <input id="c-title" required maxlength="120"></label>
+   <label class="drop" id="c-drop">Chọn clip hoặc kéo thả vào đây
+    <small>Tối đa 3 phút. Clip được tự nén xuống 720p rồi mã hóa. Giữ trang mở trong lúc nén.</small>
+    <input type="file" id="c-file" accept="video/*"></label>
+   <video id="c-prev" controls playsinline hidden></video>
+   <div class="row"><button class="main" id="c-save">Lưu clip</button><button type="button" id="c-cancel" hidden>Hủy</button></div>
+  </form>
+  <section class="box"><h2>Reels đã lưu (<span id="c-n">0</span>)</h2><div id="c-list"></div></section>
   <form class="box" id="import">
    <h2>Chuyển kỷ niệm từ repo cũ</h2>
    <p>Đọc ảnh và câu chuyện chưa mã hóa ở repo cũ, mã hóa rồi lưu vào repo này. Repo cũ không bị thay đổi.</p>
@@ -112,11 +127,11 @@ async function seal(key, bytes){
   const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, bytes)), u = new Uint8Array(12 + ct.length);
   u.set(iv); u.set(ct, 12); return u;
 }
-const randomName = () => "photos/" + [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("") + ".bin";
+const randomName = (dir = "photos") => dir + "/" + [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("") + ".bin";
 
 const $ = id => document.getElementById(id);
 const el = (tag, text) => { const n = document.createElement(tag); if(text) n.textContent = text; return n; };
-let token = "", branch = "main", head = "", mems = [], photos = [], editing = null, key = null, vault = null, dirty = false, busy = false;
+let token = "", branch = "main", head = "", mems = [], clips = [], clip = null, cEdit = null, photos = [], editing = null, key = null, vault = null, dirty = false, busy = false;
 
 function say(text, err){ $("msg").hidden = !text; $("msg").textContent = text || ""; $("msg").className = err ? "err" : ""; }
 async function api(path, method = "GET", body, accept = "application/vnd.github+json"){
@@ -156,28 +171,29 @@ async function getFile(path, sha){
 async function readData(sha){
   let b = await getFile(FILE, sha);
   for(let i = 0; !b && i < 5; i++){ await new Promise(ok => setTimeout(ok, 1500)); b = await getFile(FILE, sha); }   // GitHub đôi khi chậm vài giây sau khi lưu
-  if(b) try{ const m = JSON.parse(new TextDecoder().decode(await unseal(key, b))).memories; if(Array.isArray(m)) return m; }catch(e){}
+  if(b) try{ const d = JSON.parse(new TextDecoder().decode(await unseal(key, b))); if(Array.isArray(d.memories)) return { ...d, clips: d.clips || [] }; }catch(e){}
   throw new Error(b ? `File ${FILE} trên GitHub không giải mã được (${b.length} byte). Chưa có gì bị thay đổi.` : `Không tìm thấy file ${FILE} trên GitHub. Chưa có gì bị thay đổi.`);
 }
 const upload = async bytes => (await api("/git/blobs", "POST", { content: toB64(bytes), encoding: "base64" })).sha;
-const pack = list => seal(key, new TextEncoder().encode(JSON.stringify({ memories: list })));
+const pack = d => seal(key, new TextEncoder().encode(JSON.stringify(d)));
+const take = d => { mems = d.memories; clips = d.clips; };
 /* Mỗi lần lưu là một commit duy nhất gồm ảnh + dữ liệu, dựa trên bản mới nhất trên GitHub. */
 async function commit(change, added = [], first){
   for(let go = 0; ; go++){
-    const base = await getHead(), next = change(first ? [] : await readData(base));
+    const base = await getHead(), next = change(first ? { memories: [], clips: [] } : await readData(base));
     const tree = added.map(p => ({ path: p.src, mode: "100644", type: "blob", sha: p.sha }));
     if(next.remove.length){
       const now = await api(`/git/trees/${base}?recursive=1`), have = new Set(now.tree.map(t => t.path));
       for(const p of next.remove) if(have.has(p)) tree.push({ path: p, mode: "100644", type: "blob", sha: null });
     }
-    tree.push({ path: FILE, mode: "100644", type: "blob", sha: await upload(await pack(next.list)) });
+    tree.push({ path: FILE, mode: "100644", type: "blob", sha: await upload(await pack(next.data)) });
     if(first) tree.push({ path: VAULT, mode: "100644", type: "blob", content: JSON.stringify(first) });
     const old = await api("/git/commits/" + base);
     const t = await api("/git/trees", "POST", { base_tree: old.tree.sha, tree });
     const c = await api("/git/commits", "POST", { message: "Cập nhật album", tree: t.sha, parents: [base] });
     try{ await api("/git/refs/heads/" + branch, "PATCH", { sha: c.sha }); }
     catch(e){ if((e.status === 422 || e.status === 409) && go < 2) continue; throw e; }
-    head = c.sha; mems = next.list; return;
+    head = c.sha; take(next.data); return;
   }
 }
 async function shrink(file){
@@ -211,7 +227,7 @@ function drawThumbs(){
 function drawList(){
   const list = [...mems].sort((a, b) => b.date.localeCompare(a.date));
   $("n").textContent = list.length;
-  $("stages").replaceChildren(...[...new Set(list.map(m => m.stage).filter(Boolean))].map(s => { const o = el("option"); o.value = s; return o; }));
+  $("stages").replaceChildren(...[...new Set([...list, ...clips].map(m => m.stage).filter(Boolean))].map(s => { const o = el("option"); o.value = s; return o; }));
   $("list").replaceChildren(...list.map(m => {
     const r = el("div"), t = el("div"), b = el("div"), e = el("button", "Sửa"), x = el("button", "Xóa"); r.className = "item"; b.className = "row";
     let im; if(m.photos.length){ im = el("img"); link(im, m.photos[0]); im.alt = ""; }else{ im = el("span"); im.className = "none"; }
@@ -220,6 +236,14 @@ function drawList(){
     x.onclick = () => remove(m); b.append(e, x); r.append(im, t, b); return r;
   }));
   if(!list.length) $("list").append(el("p", "Chưa có kỷ niệm nào. Thêm kỷ niệm đầu tiên ở biểu mẫu bên trên."));
+  const cs = [...clips].sort((a, b) => b.date.localeCompare(a.date)); $("c-n").textContent = cs.length;
+  $("c-list").replaceChildren(...cs.map(c => {
+    const r = el("div"), t = el("div"), b = el("div"), e = el("button", "Sửa"), x = el("button", "Xóa"), im = el("img"); r.className = "item"; b.className = "row"; im.alt = ""; link(im, { src: c.poster });
+    t.append(el("b", c.title), el("small", [c.date.split("-").reverse().join("/"), c.stage, Math.round(c.dur) + " giây", (c.size / 1e6).toFixed(1) + " MB"].filter(Boolean).join(", ")));
+    e.onclick = () => { if(!busy && (!dirty || confirm("Bỏ nội dung đang nhập dở?"))) cFill(c); }; x.onclick = () => cRemove(c);
+    b.append(e, x); r.append(im, t, b); return r;
+  }));
+  if(!cs.length) $("c-list").append(el("p", "Chưa có clip nào."));
 }
 function fill(m){
   const stage = $("stage").value; $("form").reset(); editing = m ? m.id : null; photos = m ? [...m.photos] : []; dirty = false;
@@ -256,9 +280,9 @@ $("form").onsubmit = e => {
     }
     m.photos = photos.map(({ src, w, h }) => ({ src, w, h }));
     say("Đang lưu…");
-    await commit(list => {
-      const old = list.find(o => o.id === m.id), keep = new Set(m.photos.map(p => p.src));
-      return { list: [...list.filter(o => o.id !== m.id), m].sort((a, b) => a.date.localeCompare(b.date)), remove: old ? old.photos.map(p => p.src).filter(s => !keep.has(s)) : [] };
+    await commit(d => {
+      const list = d.memories, old = list.find(o => o.id === m.id), keep = new Set(m.photos.map(p => p.src));
+      return { data: { ...d, memories: [...list.filter(o => o.id !== m.id), m].sort((a, b) => a.date.localeCompare(b.date)) }, remove: old ? old.photos.map(p => p.src).filter(s => !keep.has(s)) : [] };
     }, fresh);
     fill(); drawList(); say("Đã lưu. Trang sẽ cập nhật sau khoảng 1–2 phút.");
   });
@@ -267,8 +291,87 @@ function remove(m){
   if(busy || !confirm(`Xóa kỷ niệm "${m.title}" và ${m.photos.length} ảnh?`)) return;
   work(async () => {
     say("Đang xóa…");
-    await commit(list => { const old = list.find(o => o.id === m.id); return { list: list.filter(o => o.id !== m.id), remove: old ? old.photos.map(p => p.src) : [] }; });
+    await commit(d => { const old = d.memories.find(o => o.id === m.id); return { data: { ...d, memories: d.memories.filter(o => o.id !== m.id) }, remove: old ? old.photos.map(p => p.src) : [] }; });
     if(editing === m.id) fill(); drawList(); say("Đã xóa. Trang sẽ cập nhật sau khoảng 1–2 phút.");
+  });
+}
+/* ===== Reels ===== */
+const MAXSEC = 180, MAXMB = 24;
+const probe = url => new Promise((ok, no) => {
+  const v = document.createElement("video"), stop = setTimeout(() => no(new Error("Trình duyệt này không mở được clip.")), 30000); v.muted = true; v.playsInline = true; v.preload = "auto";
+  v.onerror = () => { clearTimeout(stop); no(new Error("Trình duyệt này không mở được clip. Thử Chrome hoặc Edge bản mới, hoặc đổi clip sang MP4 (H.264).")); };
+  v.onloadeddata = () => { v.currentTime = Math.min(1, v.duration / 3 || 0); };
+  v.onseeked = () => {
+    clearTimeout(stop); const k = Math.min(1, 720 / Math.min(v.videoWidth, v.videoHeight)), c = document.createElement("canvas"); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+    c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); const o = { w: v.videoWidth, h: v.videoHeight, dur: v.duration };
+    c.toBlob(b => { v.removeAttribute("src"); v.load(); b ? ok({ ...o, poster: b }) : no(new Error("Không tạo được ảnh bìa cho clip.")); }, "image/jpeg", .82);
+  };
+  v.src = url;
+});
+async function squeeze(file){
+  const M = await import("./video-tool.js"), input = new M.Input({ source: new M.BlobSource(file), formats: M.ALL_FORMATS });
+  const track = await input.getPrimaryVideoTrack(); if(!track) throw new Error("File này không có hình.");
+  const dur = await input.computeDuration(); if(dur > MAXSEC + 1){ const e = new Error(`Clip dài ${Math.round(dur)} giây. Hãy cắt còn tối đa 3 phút.`); e.stop = true; throw e; }
+  const bitrate = Math.round(Math.min(2.6e6, MAXMB * 8e6 * .88 / dur - 128e3)), side = bitrate < 1.3e6 ? 540 : 720;
+  const w = track.displayWidth, h = track.displayHeight, k = Math.min(1, side / Math.min(w, h)), even = n => Math.round(n * k / 2) * 2;
+  const output = new M.Output({ format: new M.Mp4OutputFormat(), target: new M.BufferTarget() });
+  const job = await M.Conversion.init({ input, output, tracks: "primary", tags: {}, video: { width: even(w), height: even(h), fit: "fill", codec: "avc", bitrate, forceTranscode: true, allowRotationMetadata: false } });
+  const lost = job.discardedTracks.map(t => t.track.type);
+  if(!job.isValid || lost.includes("video")) throw new Error("no-encoder");
+  job.onProgress = p => say(`Đang nén clip… ${Math.round(p * 100)}%`);
+  await job.execute(); return { blob: new Blob([output.target.buffer], { type: "video/mp4" }), silent: lost.includes("audio") };
+}
+async function addClip(file){
+  if(!file) return;
+  await work(async () => {
+    say("Đang mở clip…"); let out, note = "";
+    try{ out = await squeeze(file); if(out.silent) note = " Lưu ý: phần tiếng của clip này không chuyển được."; }
+    catch(e){
+      if(e.stop) throw e; console.warn(e);
+      if(file.size > MAXMB * 1e6) throw new Error(`Trình duyệt này không nén được clip, mà clip gốc nặng hơn ${MAXMB} MB. Thử lại bằng Chrome hoặc Edge bản mới trên máy tính.`);
+      out = { blob: file }; note = " Không nén được nên sẽ dùng clip gốc.";
+    }
+    const url = URL.createObjectURL(out.blob); let p;
+    try{ p = await probe(url); }catch(e){ URL.revokeObjectURL(url); throw e; }
+    if(p.dur > MAXSEC + 1) throw new Error("Clip dài quá 3 phút. Hãy cắt ngắn rồi thử lại.");
+    clip = { blob: out.blob, url, ...p }; dirty = true; $("c-prev").src = url; $("c-prev").hidden = false; $("c-cancel").hidden = false;
+    say(`Clip đã sẵn sàng: ${(file.size / 1e6).toFixed(1)} MB còn ${(out.blob.size / 1e6).toFixed(1)} MB. Xem thử rồi bấm Lưu clip.${note}`);
+  });
+}
+function cFill(c){
+  if(clip) URL.revokeObjectURL(clip.url); $("c-form").reset(); clip = null; cEdit = c || null; dirty = false; $("c-prev").removeAttribute("src"); $("c-prev").load(); $("c-prev").hidden = true;
+  if(c) for(const k of ["date", "stage", "title"]) $("c-" + k).value = c[k] || "";
+  $("c-head").textContent = c ? "Sửa clip" : "Thêm clip vào Reels"; $("c-drop").hidden = !!c; $("c-cancel").hidden = !c; if(c) $("c-form").scrollIntoView();
+}
+$("c-file").onchange = e => { const f = e.target.files[0]; e.target.value = ""; addClip(f); };
+$("c-drop").ondragover = e => { e.preventDefault(); $("c-drop").classList.add("over"); };
+$("c-drop").ondragleave = () => $("c-drop").classList.remove("over");
+$("c-drop").ondrop = e => { e.preventDefault(); $("c-drop").classList.remove("over"); addClip(e.dataTransfer.files[0]); };
+$("c-form").oninput = () => { dirty = true; };
+$("c-cancel").onclick = () => { if(!dirty || confirm("Bỏ nội dung chưa lưu?")){ cFill(); say(""); } };
+$("c-form").onsubmit = e => {
+  e.preventDefault();
+  work(async () => {
+    const c = cEdit ? { ...cEdit } : { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }, added = [];
+    for(const k of ["date", "stage", "title"]) c[k] = $("c-" + k).value.trim();
+    if(!c.title) throw new Error("Nhập tiêu đề cho clip nhé.");
+    if(!cEdit){
+      if(!clip) throw new Error("Chọn một clip trước nhé.");
+      if(!clip.up){
+        say("Đang mã hóa và tải clip lên GitHub… Đừng đóng trang."); const bytes = await seal(key, new Uint8Array(await clip.blob.arrayBuffer()));
+        const v = { src: randomName("clips"), sha: await upload(bytes) }, p = { src: randomName("clips"), sha: await upload(await seal(key, new Uint8Array(await clip.poster.arrayBuffer()))) }; clip.up = { v, p, size: bytes.length };
+      }
+      added.push(clip.up.v, clip.up.p); Object.assign(c, { src: clip.up.v.src, poster: clip.up.p.src, size: clip.up.size, type: clip.blob.type || "video/mp4", w: clip.w, h: clip.h, dur: Math.round(clip.dur * 10) / 10 });
+    }
+    say("Đang lưu…"); await commit(d => ({ data: { ...d, clips: [...d.clips.filter(o => o.id !== c.id), c] }, remove: [] }), added);
+    cFill(); drawList(); say("Đã lưu clip. Trang sẽ cập nhật sau khoảng 1–2 phút.");
+  });
+};
+function cRemove(c){
+  if(busy || !confirm(`Xóa clip "${c.title}"?`)) return;
+  work(async () => {
+    say("Đang xóa…"); await commit(d => ({ data: { ...d, clips: d.clips.filter(o => o.id !== c.id) }, remove: [c.src, c.poster] }));
+    if(cEdit && cEdit.id === c.id) cFill(); drawList(); say("Đã xóa clip. Trang sẽ cập nhật sau khoảng 1–2 phút.");
   });
 }
 $("import").onsubmit = e => {
@@ -290,7 +393,7 @@ $("import").onsubmit = e => {
       moved.push({ ...m, photos: ps });
     }
     say("Đang lưu…");
-    await commit(now => ({ list: [...now, ...moved].sort((a, b) => a.date.localeCompare(b.date)), remove: [] }), added);
+    await commit(d => ({ data: { ...d, memories: [...d.memories, ...moved].sort((a, b) => a.date.localeCompare(b.date)) }, remove: [] }), added);
     drawList(); say(`Đã chuyển ${moved.length} kỷ niệm và ${total} ảnh. Xem lại danh sách và trang chính trước khi khóa repo cũ.`);
   });
 };
@@ -298,8 +401,8 @@ const KEEP = "albumKey:" + REPO;
 const store = (s, k, v) => { try{ v ? s.setItem(k, v) : s.removeItem(k); }catch(e){} };
 const read = k => { try{ return sessionStorage.getItem(k) || localStorage.getItem(k); }catch(e){ return null; } };
 async function openApp(){
-  mems = await readData(head);
-  $("login").hidden = $("pass").hidden = true; $("app").hidden = $("logout").hidden = false; fill(); drawList(); say("");
+  take(await readData(head));
+  $("login").hidden = $("pass").hidden = true; $("app").hidden = $("logout").hidden = false; fill(); cFill(); drawList(); say("");
 }
 async function enter(){
   say("Đang đăng nhập…");
@@ -328,7 +431,7 @@ $("pass").onsubmit = async e => {
       const salt = crypto.getRandomValues(new Uint8Array(16)), iter = 600000; raw = crypto.getRandomValues(new Uint8Array(32)); key = await aes(raw);
       const made = { v: 1, iter, salt: toB64(salt), key: toB64(await seal(await passKey(pw, salt, iter), raw)) };
       if(await getFile(VAULT, await getHead())) throw new Error("Album đã có mật khẩu. Tải lại trang rồi mở khóa.");
-      await commit(() => ({ list: [], remove: [] }), [], made); vault = made;
+      await commit(d => ({ data: d, remove: [] }), [], made); vault = made;
     }
     await openApp(); store(read("ghTokenKeep") ? localStorage : sessionStorage, KEEP, toB64(raw)); $("pw").value = $("pw2").value = "";
   }catch(err){ say(err.message, true); }

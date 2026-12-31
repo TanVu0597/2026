@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Be+Vietnam+Pro:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#6d1230,#3a0716);--deep:light-dark(#4d0b21,#24040d);--pink:#f9c9d4;--paper:#fff6f0;--ink:#fff;--gold:#ffd36b;--wine:#7a1433}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#3a0716;--deep:#2b0510;--pink:#f9c9d4;--paper:#fff6f0;--ink:#fff;--gold:#ffd36b;--wine:#7a1433}
 *{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Dancing Script",cursive;font-weight:700;line-height:1.05;margin:0 0 .3em}
 h2{font-size:clamp(34px,6vw,50px);color:var(--pink)}
@@ -27,68 +27,102 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <canvas id="sky" aria-hidden="true"></canvas>
 
 <style>
-#hero{min-height:100svh;display:grid;place-items:center;padding-top:40px}
-#hero h1{font-size:clamp(44px,9vw,76px)}
-#hero p.sub{color:var(--pink);margin:0 0 28px}
-.env{position:relative;width:min(340px,86vw);aspect-ratio:3/2;margin:0 auto;cursor:pointer;perspective:900px}
-.env .back{position:absolute;inset:0;background:#e98aa0;border-radius:10px;box-shadow:0 20px 50px #0006}
-.env .front{position:absolute;inset:0;border-radius:10px;background:
- linear-gradient(to top right,#f6a9ba 50%,transparent 50%) left/50% 100% no-repeat,
- linear-gradient(to top left,#f6a9ba 50%,transparent 50%) right/50% 100% no-repeat;z-index:3}
-.env .flap{position:absolute;inset:0 0 auto;height:62%;background:#f2a0b3;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s ease;z-index:4}
-.env .seal{position:absolute;left:50%;top:52%;translate:-50% -50%;width:54px;height:54px;border-radius:50%;background:var(--wine);display:grid;place-items:center;z-index:5;box-shadow:0 4px 10px #0005;transition:opacity .3s}
-.env .seal svg{width:26px;fill:var(--pink)}
-.env .card{position:absolute;left:6%;right:6%;top:8%;height:84%;background:var(--paper);border-radius:6px;z-index:2;transition:transform .8s .4s ease}
-.env.open .flap{transform:rotateX(180deg);z-index:1}
-.env.open .seal{opacity:0}
-.env.open .card{transform:translateY(-55%)}
-.hint{margin-top:22px;font-size:14px;color:var(--pink);animation:pulse 1.8s infinite}
-@keyframes pulse{50%{opacity:.4}}
-.letter{display:none;max-width:620px;margin:34px auto 0;background:var(--paper);color:#4a1222;border-radius:14px;padding:32px 28px;text-align:left;box-shadow:0 24px 60px #0007;animation:rise .8s ease both}
-.letter.show{display:block}
-.letter h3{font:700 34px/1.1 "Dancing Script",cursive;color:var(--wine);margin:0 0 12px}
-.letter p{margin:0 0 12px;white-space:pre-line}
-.letter .sign{font:700 28px "Dancing Script",cursive;color:var(--wine);text-align:right;margin:16px 0 0}
-@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+#bar{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:24px;padding:10px clamp(16px,4vw,56px);background:linear-gradient(#1a0309e6,transparent);transition:background .3s}
+#bar.solid{background:#24040df5}
+#bar .brand{font:700 28px/1.2 "Dancing Script",cursive;color:var(--gold);text-decoration:none;white-space:nowrap;margin-right:auto}
+#bar a:not(.brand){color:#fff;text-decoration:none;font-size:15px;padding:8px 0}#bar a:hover{color:var(--gold)}
+#bar a:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
+[hidden]{display:none!important}
+#bill{min-height:min(88svh,820px);display:flex;align-items:flex-end;text-align:left;padding:110px clamp(16px,4vw,56px) 70px;overflow:hidden;background:radial-gradient(60% 80% at 78% 40%,#8f1a40,transparent),var(--bg)}
+#bill .pic{position:absolute;inset:0;opacity:0;transition:opacity .7s}#bill .pic.on{opacity:1}
+#bill .blur{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(34px) brightness(.5) saturate(1.1)}
+#bill .sharp{position:absolute;right:0;top:0;height:100%;width:min(48%,760px);object-fit:cover;object-position:50% 40%;-webkit-mask-image:linear-gradient(to right,transparent,#000 34%);mask-image:linear-gradient(to right,transparent,#000 34%)}
+#bill::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--bg),transparent 42%)}
+#bill .say{position:relative;z-index:1;max-width:560px}
+#bill h1{font-size:clamp(50px,8vw,92px);margin:0 0 .18em;overflow-wrap:anywhere;text-shadow:0 2px 24px #0008}
+#bill p{margin:0 0 12px;text-shadow:0 1px 10px #000a}
+#b-meta{color:var(--gold);font-weight:600}
+#b-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:17px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.acts button{border-radius:8px;font-weight:600;padding:10px 24px;background:#ffffff2e;color:#fff}
+.acts button.go{background:#fff;color:#3a0716}.acts button:hover{opacity:.85}
+.shelf{padding:14px 0 10px;text-align:left}
+.shelf h2,.shelf-h{font:600 clamp(20px,2.4vw,25px)/1.3 "Be Vietnam Pro",system-ui,sans-serif;color:#fff;margin:0;padding:0 clamp(16px,4vw,56px)}
+.rail{position:relative}
+.track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 clamp(16px,4vw,56px);padding:14px clamp(16px,4vw,56px) 22px;scrollbar-width:none;margin:0;list-style:none}
+.track::-webkit-scrollbar{display:none}
+.track>*{scroll-snap-align:start;flex:none}
+.arrow{position:absolute;top:14px;bottom:22px;width:clamp(16px,4vw,56px);min-height:0;padding:0;border-radius:0;background:#24040db3;color:#fff;font-size:34px;z-index:2;opacity:0;transition:opacity .2s}
+.arrow.l{left:0}.arrow.r2{right:0}.rail:hover .arrow,.arrow:focus-visible{opacity:1}.arrow:disabled{opacity:0!important;pointer-events:none}
+@media(hover:none){.arrow{display:none}}
+.poster{position:relative;width:clamp(142px,17vw,214px);aspect-ratio:2/3;border-radius:8px;overflow:hidden;padding:0;background:var(--wine);color:#fff;text-align:left;transition:transform .25s,box-shadow .25s}
+.poster:hover,.poster:focus-visible{transform:scale(1.05);box-shadow:0 14px 34px #0009;z-index:1}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.poster::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#1a0309e6)}
+.poster .cap{position:absolute;left:12px;right:12px;bottom:12px;z-index:1}
+.poster b{display:block;font:700 clamp(21px,2.2vw,27px)/1.1 "Dancing Script",cursive;overflow-wrap:anywhere}
+.poster small{font-size:13px;color:var(--pink)}
+.poster.clip{aspect-ratio:9/16;width:clamp(138px,15vw,190px)}
+.poster .play{position:absolute;left:calc(50% - 23px);top:30%;width:46px;height:46px;border-radius:50%;background:#1a0309a6;border:2px solid #fff;z-index:1;display:grid;place-items:center}
+.poster .play svg{width:18px;fill:#fff;margin-left:3px}
+.poster .len{position:absolute;top:10px;right:10px;z-index:1;font-size:13px;background:#1a0309b3;border-radius:4px;padding:1px 7px}
+.heart{position:absolute;inset:0;display:grid;place-items:center;font-size:70px;color:#ffffff30}
+#info{border:0;padding:0;width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 32px);border-radius:12px;background:#2e0612;color:#fff;overflow:auto}
+#info::backdrop,#reel::backdrop{background:#12020699}
+#info .head{position:relative;height:min(56vh,460px);overflow:hidden;background:var(--wine)}
+#info .head .blur{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(26px) brightness(.55)}
+#info .head .sharp{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#info .head::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#2e0612)}
+#info .body{padding:0 clamp(18px,4vw,40px) 36px}
+#info h2{font-size:clamp(36px,6vw,54px);color:#fff;margin:0 0 8px}
+#info .meta{color:var(--gold);font-weight:600;margin:0 0 16px}
+#info .story{white-space:pre-line;overflow-wrap:anywhere;margin:0 0 24px;max-width:65ch}
+#info .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:24px}
+#info .grid button{padding:0;border-radius:8px;overflow:hidden;aspect-ratio:3/4;background:var(--wine)}#info .grid img{width:100%;height:100%;object-fit:cover;display:block}
+#i-close,#r-close,#r-mute{position:absolute;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;background:#1a0309cc;color:#fff;font-size:26px;line-height:1;z-index:3}
+#i-close{top:12px;right:12px}
+#reel{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#120206;color:#fff;overflow:hidden}
+#r-close{top:14px;right:14px}#r-mute{top:14px;left:14px;font-size:15px;width:auto;border-radius:999px;padding:0 18px}
+#feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}#feed::-webkit-scrollbar{display:none}
+.slide{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center}
+.stagebox{position:relative;height:100%;width:min(100vw,56.25dvh);background:#24040d;overflow:hidden}
+.stagebox img,.stagebox video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stagebox img{filter:brightness(.6)}
+.slide .cap{position:absolute;left:0;right:0;bottom:0;padding:70px 18px 30px;background:linear-gradient(transparent,#120206d9);pointer-events:none}
+.slide .cap b{display:block;font:700 32px/1.15 "Dancing Script",cursive}.slide .cap small{color:var(--pink);font-size:14px}
+.slide .bar{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--gold)}
+.slide .load{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;pointer-events:none}
+@media(max-width:700px){
+ #bar{gap:16px;padding:8px 16px}#bar .brand{font-size:24px}#bar a:not(.brand){font-size:14px}#bar .wide{display:none}
+ #bill{min-height:84svh;padding-bottom:44px}#bill .sharp{width:100%;-webkit-mask-image:none;mask-image:none;object-position:50% 25%}
+ #bill::after{background:linear-gradient(to top,var(--bg) 8%,#3a0716b3 38%,transparent 72%)}
+}
 </style>
-<section id="hero">
- <div class="wrap">
+<nav id="bar" aria-label="Điều hướng">
+ <a class="brand" href="#bill">Của chúng mình</a>
+ <a href="#reels" id="n-reels" hidden>Reels</a>
+ <a href="#memories">Cuốn sổ</a>
+ <a href="#hero">Lá thư</a>
+ <a class="wide" href="#reasons">Lý do yêu</a>
+</nav>
+<section id="bill">
+ <div class="pic" id="b-pic"><img class="blur" id="b-blur" alt=""><img class="sharp" id="b-img" alt=""></div>
+ <div class="say">
+  <p id="b-meta"></p>
   <h1 id="title">Gửi em yêu</h1>
-  <p class="sub" id="subtitle">Anh có một lá thư muốn gửi em…</p>
-  <div class="env" id="env" role="button" tabindex="0" aria-label="Mở phong thư">
-   <div class="back"></div><div class="card"></div><div class="front"></div><div class="flap"></div>
-   <div class="seal"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C.3 8.4 2.2 4 6.2 4c2.3 0 3.6 1.3 4.6 2.7h2.4C14.2 5.3 15.5 4 17.8 4c4 0 5.9 4.4 4.2 7.7C19.5 16.4 12 21 12 21z"/></svg></div>
-  </div>
-  <p class="hint" id="hint">Chạm vào phong thư để mở</p>
-  <article class="letter" id="letter" aria-live="polite">
-   <h3 id="lt-hello"></h3>
-   <p id="lt-body"></p>
-   <p class="sign" id="lt-sign"></p>
-  </article>
+  <p id="b-text"></p>
+  <div class="acts"><button class="go" id="b-go">Mở album</button><button id="b-more">Đọc lá thư</button></div>
  </div>
 </section>
-
-<style>
-#count{background:var(--deep)}
-.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:620px;margin:20px auto}
-.nums div{background:#ffffff14;border-radius:14px;padding:16px 4px}
-.nums b{display:block;font:700 clamp(30px,7vw,52px)/1 "Be Vietnam Pro";color:var(--gold)}
-.nums span{font-size:13px;color:var(--pink)}
-.since{color:var(--pink);font-size:15px}
-.since input{font:16px inherit;padding:8px 10px;border-radius:10px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;margin-left:6px;min-height:44px}
-</style>
-<section id="count">
- <div class="wrap">
-  <h2>Mình đã bên nhau</h2>
-  <div class="nums">
-   <div><b id="d">0</b><span>ngày</span></div>
-   <div><b id="h">0</b><span>giờ</span></div>
-   <div><b id="m">0</b><span>phút</span></div>
-   <div><b id="s">0</b><span>giây</span></div>
-  </div>
-  <label class="since">Từ ngày <input type="date" id="start"></label>
- </div>
-</section>
+<div id="home"></div>
+<dialog id="info" aria-labelledby="i-title">
+ <button id="i-close" aria-label="Đóng">×</button>
+ <div class="head"><img class="blur" id="i-blur" alt=""><img class="sharp" id="i-img" alt=""></div>
+ <div class="body"><h2 id="i-title"></h2><p class="meta" id="i-meta"></p><p class="story" id="i-text"></p>
+  <div class="acts"><button class="go" id="i-photos">Xem ảnh</button><button id="i-book">Mở trong cuốn sổ</button></div>
+  <div class="grid" id="i-grid"></div></div>
+</dialog>
+<dialog id="reel" aria-label="Reels"><button id="r-mute">Tắt tiếng</button><button id="r-close" aria-label="Đóng">×</button><div id="feed" tabindex="0"></div></dialog>
 
 <style>
 #memories{overflow-x:clip}#memories [hidden]{display:none}
@@ -159,7 +193,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </style>
 <section id="memories">
  <div class="wrap">
-  <h2>Khoảnh khắc của chúng mình</h2>
+  <h2>Cuốn sổ khoảnh khắc</h2>
   <div class="tabs" id="tabs" hidden role="group" aria-label="Kiểu xem">
    <button data-v="book">Cuốn sổ</button><button data-v="quick">Xem nhanh</button><button data-v="wall">Tất cả ảnh</button>
   </div>
@@ -185,6 +219,68 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </dialog>
 
 <style>
+#hero p.sub{color:var(--pink);margin:0 0 90px}
+.env{position:relative;width:min(340px,86vw);aspect-ratio:3/2;margin:0 auto;cursor:pointer;perspective:900px}
+.env .back{position:absolute;inset:0;background:#e98aa0;border-radius:10px;box-shadow:0 20px 50px #0006}
+.env .front{position:absolute;inset:0;border-radius:10px;background:
+ linear-gradient(to top right,#f6a9ba 50%,transparent 50%) left/50% 100% no-repeat,
+ linear-gradient(to top left,#f6a9ba 50%,transparent 50%) right/50% 100% no-repeat;z-index:3}
+.env .flap{position:absolute;inset:0 0 auto;height:62%;background:#f2a0b3;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s ease;z-index:4}
+.env .seal{position:absolute;left:50%;top:52%;translate:-50% -50%;width:54px;height:54px;border-radius:50%;background:var(--wine);display:grid;place-items:center;z-index:5;box-shadow:0 4px 10px #0005;transition:opacity .3s}
+.env .seal svg{width:26px;fill:var(--pink)}
+.env .card{position:absolute;left:6%;right:6%;top:8%;height:84%;background:var(--paper);border-radius:6px;z-index:2;transition:transform .8s .4s ease}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.open .seal{opacity:0}
+.env.open .card{transform:translateY(-55%)}
+.hint{margin-top:22px;font-size:14px;color:var(--pink);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.letter{display:none;max-width:620px;margin:34px auto 0;background:var(--paper);color:#4a1222;border-radius:14px;padding:32px 28px;text-align:left;box-shadow:0 24px 60px #0007;animation:rise .8s ease both}
+.letter.show{display:block}
+.letter h3{font:700 34px/1.1 "Dancing Script",cursive;color:var(--wine);margin:0 0 12px}
+.letter p{margin:0 0 12px;white-space:pre-line}
+.letter .sign{font:700 28px "Dancing Script",cursive;color:var(--wine);text-align:right;margin:16px 0 0}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+</style>
+<section id="hero">
+ <div class="wrap">
+  <h2>Lá thư gửi em</h2>
+  <p class="sub" id="subtitle">Anh có một lá thư muốn gửi em…</p>
+  <div class="env" id="env" role="button" tabindex="0" aria-label="Mở phong thư">
+   <div class="back"></div><div class="card"></div><div class="front"></div><div class="flap"></div>
+   <div class="seal"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C.3 8.4 2.2 4 6.2 4c2.3 0 3.6 1.3 4.6 2.7h2.4C14.2 5.3 15.5 4 17.8 4c4 0 5.9 4.4 4.2 7.7C19.5 16.4 12 21 12 21z"/></svg></div>
+  </div>
+  <p class="hint" id="hint">Chạm vào phong thư để mở</p>
+  <article class="letter" id="letter" aria-live="polite">
+   <h3 id="lt-hello"></h3>
+   <p id="lt-body"></p>
+   <p class="sign" id="lt-sign"></p>
+  </article>
+ </div>
+</section>
+
+<style>
+#count{background:var(--deep)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:620px;margin:20px auto}
+.nums div{background:#ffffff14;border-radius:14px;padding:16px 4px}
+.nums b{display:block;font:700 clamp(30px,7vw,52px)/1 "Be Vietnam Pro";color:var(--gold)}
+.nums span{font-size:13px;color:var(--pink)}
+.since{color:var(--pink);font-size:15px}
+.since input{font:16px inherit;padding:8px 10px;border-radius:10px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;margin-left:6px;min-height:44px}
+</style>
+<section id="count">
+ <div class="wrap">
+  <h2>Mình đã bên nhau</h2>
+  <div class="nums">
+   <div><b id="d">0</b><span>ngày</span></div>
+   <div><b id="h">0</b><span>giờ</span></div>
+   <div><b id="m">0</b><span>phút</span></div>
+   <div><b id="s">0</b><span>giây</span></div>
+  </div>
+  <label class="since">Từ ngày <input type="date" id="start"></label>
+ </div>
+</section>
+
+<style>
 #ask .arena{position:relative;height:200px;max-width:520px;margin:20px auto 0}
 #yes{background:var(--gold);color:#4a1222;font-weight:600;font-size:18px;position:absolute;left:22%;top:40%;transition:transform .2s}
 #no{background:#ffffff22;color:#fff;position:absolute;left:58%;top:40%;transition:left .25s,top .25s}
@@ -204,17 +300,19 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 
 <style>
 #reasons{background:var(--deep)}
-.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:24px}
-.r{aspect-ratio:3/4;border-radius:16px;background:var(--pink);color:var(--wine);display:grid;place-items:center;padding:14px;font-weight:600;font-size:15px;transition:transform .4s,background .4s;box-shadow:0 10px 24px #0004}
+#reasons{padding-left:0;padding-right:0;text-align:left}#reasons h2,#reasons .since{padding:0 clamp(16px,4vw,56px)}#reasons .since{margin:0}
+.deck>li{display:flex;align-items:flex-end}
+.deck .num{font:600 150px/.8 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:-.08em;color:var(--deep);-webkit-text-stroke:3px #f9c9d499;margin-right:-14px;padding-left:4px;user-select:none}
+.r{position:relative;width:150px;aspect-ratio:3/4;border-radius:16px;background:var(--pink);color:var(--wine);display:grid;place-items:center;padding:14px;font-weight:600;font-size:15px;transition:transform .4s,background .4s;box-shadow:0 10px 24px #0004}
 .r.closed{background:var(--wine);color:var(--pink);font:700 40px "Dancing Script",cursive}
 .r:hover{transform:translateY(-4px) rotate(-1deg)}
 footer{position:relative;z-index:1;text-align:center;padding:40px 16px 60px;color:var(--pink);font:700 26px "Dancing Script",cursive}
 </style>
 <section id="reasons">
- <div class="wrap">
+ <div>
   <h2>Những lý do anh yêu em</h2>
   <p class="since">Chạm vào từng thẻ nhé</p>
-  <div class="deck" id="deck"></div>
+  <ol class="track deck" id="deck"></ol>
  </div>
 </section>
 <footer id="foot">Mãi yêu em ♥</footer>
@@ -285,10 +383,10 @@ yes.addEventListener("click", ()=>{
 
 // Thẻ lý do
 const deck = $("deck");
-deck.innerHTML = CONFIG.lyDo.map((_, i)=>`<button class="r closed" data-i="${i}" aria-label="Mở thẻ ${i+1}">♥</button>`).join("");
+deck.innerHTML = CONFIG.lyDo.map((_, i)=>`<li><span class="num" aria-hidden="true">${i+1}</span><button class="r closed" data-i="${i}" aria-label="Mở thẻ ${i+1}">♥</button></li>`).join("");
 deck.addEventListener("click", e=>{
   const b = e.target.closest(".r"); if(!b || !b.classList.contains("closed")) return;
-  b.classList.remove("closed"); b.textContent = CONFIG.lyDo[b.dataset.i];
+  b.classList.remove("closed"); b.textContent = CONFIG.lyDo[b.dataset.i]; b.removeAttribute("aria-label");
   const r = b.getBoundingClientRect(); burst(r.left + r.width/2, r.top + r.height/2, 14);
 });
 
@@ -465,6 +563,115 @@ for(const k in F) F[k].addEventListener("input", refresh);
 $("f-clear").onclick = () => { for(const k in F) F[k].value = ""; refresh(); };
 $("f-rand").onclick = () => { if(!shown.length) return; let i; do i = 1 + Math.floor(Math.random() * shown.length); while(i === at && shown.length > 1); if(mode === "book") go(i); else openAt(shown[i-1]); };
 $("memories").addEventListener("keydown", e => { if(mode !== "book" || !shown.length || e.target.matches("input,select")) return; if(e.key === "ArrowLeft") go(at - 1); if(e.key === "ArrowRight") go(at + 1); });
+// ===== Trang chủ kiểu rạp phim =====
+let clips = [], star = null;
+const metaOf = m => { const n = dayNo(m.date); return [vnDate(m.date), n > 0 && "ngày thứ " + n + " bên nhau", m.place].filter(Boolean).join(", "); };
+const go2 = id => $(id).scrollIntoView({ behavior: still ? "auto" : "smooth" });
+addEventListener("scroll", () => $("bar").classList.toggle("solid", scrollY > 40), { passive: true });
+{ const n = dayNo(new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)); $("b-meta").textContent = n > 0 ? `Hôm nay là ngày thứ ${n} bên nhau` : ""; }
+$("b-text").textContent = "Những khoảnh khắc, những thước phim và một lá thư, cất riêng cho hai đứa mình.";
+$("b-go").onclick = () => { if(star) return openInfo(star); go2("memories"); const i = document.querySelector(".lock input"); if(i) i.focus({ preventScroll: true }); };
+$("b-more").onclick = () => { if(!star) return go2("hero"); const rest = mems.filter(m => m !== star && m.photos.length); if(rest.length) bill(rest[Math.random() * rest.length | 0]); };
+function bill(m){
+  star = m; const p = m.photos[0];
+  $("title").textContent = m.title; $("b-meta").textContent = metaOf(m); $("b-text").textContent = m.text || "";
+  $("b-go").textContent = "Xem kỷ niệm"; $("b-more").textContent = "Kỷ niệm khác"; $("b-more").hidden = mems.filter(x => x.photos.length).length < 2;
+  $("b-pic").classList.remove("on");
+  if(p) photoUrl(p).then(x => { if(star !== m) return; $("b-blur").src = $("b-img").src = x; $("b-pic").classList.add("on"); }, () => {});
+}
+function shelf(title, cards, id){
+  const s = el("section", "shelf"), h = el("h2", "", title), rail = el("div", "rail"), t = el("div", "track"), l = el("button", "arrow l", "‹"), r = el("button", "arrow r2", "›");
+  if(id) s.id = id; l.setAttribute("aria-label", "Cuộn sang trái"); r.setAttribute("aria-label", "Cuộn sang phải");
+  t.append(...cards); rail.append(l, t, r); s.append(h, rail); wire(t, l, r); return s;
+}
+function wire(t, l, r){
+  const upd = () => { l.disabled = t.scrollLeft < 8; r.disabled = t.scrollLeft + t.clientWidth > t.scrollWidth - 8; };
+  l.onclick = () => t.scrollBy({ left: -t.clientWidth * .8, behavior: still ? "auto" : "smooth" }); r.onclick = () => t.scrollBy({ left: t.clientWidth * .8, behavior: still ? "auto" : "smooth" });
+  t.addEventListener("scroll", upd, { passive: true }); new ResizeObserver(upd).observe(t);
+}
+function poster(p, title, sub, cls){
+  const b = el("button", "poster " + (cls || "")), c = el("span", "cap");
+  if(p){ const im = el("img"); im.alt = ""; show(im, p); b.append(im); } else b.append(el("span", "heart", "♥"));
+  c.append(el("b", "", title)); if(sub) c.append(el("small", "", sub)); b.append(c); return b;
+}
+const memCard = m => { const b = poster(m.photos[0], m.title, vnDate(m.date)); b.onclick = () => openInfo(m); return b; };
+const mmss = s => Math.floor(s / 60) + ":" + String(Math.round(s) % 60).padStart(2, "0");
+function clipCard(c, i){
+  const b = poster({ src: c.poster }, c.title, vnDate(c.date), "clip"), pl = el("span", "play");
+  pl.innerHTML = '<svg viewBox="0 0 16 18"><path d="M0 0l16 9L0 18z"/></svg>'; b.append(pl); if(c.dur) b.append(el("span", "len", mmss(c.dur)));
+  b.setAttribute("aria-label", "Phát clip: " + c.title); b.onclick = () => openReel(i); return b;
+}
+function drawHome(){
+  const box = $("home"), late = [...mems].reverse(), stages = [...new Set(mems.map(m => m.stage).filter(Boolean))].reverse();
+  box.replaceChildren();
+  if(mems.length) box.append(shelf("Mới nhất", late.slice(0, 15).map(memCard)));
+  if(clips.length) box.append(shelf("Reels của chúng mình", clips.map(clipCard), "reels"));
+  if(stages.length > 1) for(const s of stages) box.append(shelf(s, mems.filter(m => m.stage === s).map(memCard)));
+  $("n-reels").hidden = !clips.length;
+  const first = late.find(m => m.photos.length) || late[0]; if(first) bill(first);
+}
+const info = $("info"); let im0 = null;
+function openInfo(m){
+  im0 = m; const ps = m.photos; $("i-title").textContent = m.title; $("i-meta").textContent = metaOf(m); $("i-text").textContent = m.text || ""; $("i-text").hidden = !m.text;
+  info.querySelector(".head").hidden = !ps.length; $("i-photos").hidden = !ps.length;
+  for(const id of ["i-blur", "i-img"]) $(id).removeAttribute("src");
+  if(ps.length) photoUrl(ps[0]).then(x => { if(im0 === m) $("i-blur").src = $("i-img").src = x; }, () => {});
+  $("i-grid").replaceChildren(...ps.map((p, i) => { const b = el("button"), im = el("img"); im.alt = ""; b.setAttribute("aria-label", `Xem ảnh ${i+1}`); show(im, p); b.append(im); b.onclick = () => view(m, i); return b; }));
+  info.showModal(); info.scrollTop = 0;
+}
+$("i-close").onclick = () => info.close();
+$("i-photos").onclick = () => view(im0, 0);
+$("i-book").onclick = () => { info.close(); for(const k in F) F[k].value = ""; refresh(); openAt(im0); };
+info.addEventListener("click", e => { if(e.target === info) info.close(); });
+
+// ===== Reels =====
+const reel = $("reel"), feed = $("feed"), vids = new Map(); let muted = false, cur = -1;
+function clipUrl(c, tell){
+  if(vids.has(c.src)) { const v = vids.get(c.src); v.tell = tell || v.tell; return v.job; }
+  const v = { tell, url: "" }; vids.set(c.src, v);
+  v.job = (async () => {
+    const r = await fetch(c.src); if(!r.ok) throw new Error();
+    const rd = r.body.getReader(), parts = []; let n = 0;
+    for(;;){ const { done, value } = await rd.read(); if(done) break; parts.push(value); n += value.length; if(v.tell && c.size) v.tell(Math.min(99, Math.round(n / c.size * 100))); }
+    const plain = await unseal(albumKey, await new Blob(parts).arrayBuffer());
+    return v.url = URL.createObjectURL(new Blob([plain], { type: c.type || "video/mp4" }));
+  })();
+  v.job.catch(() => vids.delete(c.src)); return v.job;
+}
+function openReel(i){
+  feed.replaceChildren(...clips.map(c => {
+    const s = el("div", "slide"), b = el("div", "stagebox"), im = el("img"), cap = el("div", "cap"); im.alt = ""; show(im, { src: c.poster });
+    cap.append(el("b", "", c.title), el("small", "", [vnDate(c.date), c.stage].filter(Boolean).join(", ")));
+    b.append(im, el("div", "load"), cap, el("div", "bar")); s.append(b); b.onclick = () => { const v = b.querySelector("video"); if(v) v.paused ? v.play() : v.pause(); }; return s;
+  }));
+  cur = -1; reel.showModal(); feed.scrollTop = i * feed.clientHeight; play(i); feed.focus({ preventScroll: true });
+}
+async function play(i){
+  if(i === cur || !clips[i]) return; cur = i;
+  [...feed.children].forEach((s, k) => { if(k !== i){ const v = s.querySelector("video"); if(v){ v.pause(); v.removeAttribute("src"); v.load(); v.remove(); } } });
+  for(const [src, v] of vids) if(v.url && !clips.some((c, k) => c.src === src && Math.abs(k - i) < 2)){ URL.revokeObjectURL(v.url); vids.delete(src); }
+  const box = feed.children[i].firstChild, load = box.querySelector(".load"); load.textContent = "Đang tải…";
+  try{
+    const url = await clipUrl(clips[i], n => { load.textContent = `Đang tải ${n}%`; });
+    if(cur !== i || !reel.open) return;
+    const v = el("video"); v.playsInline = true; v.loop = true; v.muted = muted; v.src = url;
+    v.ontimeupdate = () => { box.querySelector(".bar").style.width = v.currentTime / v.duration * 100 + "%"; };
+    v.onerror = () => { load.textContent = "Máy này không phát được clip này."; };
+    box.insertBefore(v, load); load.textContent = "";
+    try{ await v.play(); }catch(e){ if(e.name === "NotAllowedError"){ v.muted = muted = true; label(); v.play().catch(() => {}); } }
+    if(clips[i+1]) clipUrl(clips[i+1]).catch(() => {});
+  }catch(e){ if(cur === i){ load.textContent = "Chưa tải được clip. Lướt qua rồi quay lại để thử nhé."; } }
+}
+const label = () => { $("r-mute").textContent = muted ? "Bật tiếng" : "Tắt tiếng"; };
+$("r-mute").onclick = () => { muted = !muted; label(); const v = feed.querySelector("video"); if(v){ v.muted = muted; v.play().catch(() => {}); } };
+let snap; feed.addEventListener("scroll", () => { clearTimeout(snap); snap = setTimeout(() => { if(reel.open) play(Math.round(feed.scrollTop / feed.clientHeight)); }, 120); }, { passive: true });
+$("r-close").onclick = () => reel.close();
+reel.addEventListener("close", () => { cur = -1; feed.replaceChildren(); for(const [k, v] of vids) if(v.url){ URL.revokeObjectURL(v.url); vids.delete(k); } });
+reel.addEventListener("keydown", e => {
+  const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if(d){ e.preventDefault(); const k = Math.max(0, Math.min(clips.length - 1, cur + d)); feed.children[k].scrollIntoView({ behavior: still ? "auto" : "smooth" }); }
+  if(e.key === " " && e.target === feed){ e.preventDefault(); feed.children[cur].firstChild.click(); }
+});
+
 const viewer = $("viewer"); let vm, vi = 0, tx = 0;
 function view(m, i){
   vm = m; vi = (i + m.photos.length) % m.photos.length;
@@ -484,8 +691,8 @@ viewer.addEventListener("touchend", e => { const dx = e.changedTouches[0].client
 async function openAlbum(raw){
   const key = await aes(raw), r = await fetch("data/album.bin?v=" + Date.now()); if(!r.ok) throw new Error("net");
   const d = JSON.parse(new TextDecoder().decode(await unseal(key, await r.arrayBuffer())));
-  albumKey = key; mems = d.memories.sort((a, b) => a.date.localeCompare(b.date));
-  $("tabs").hidden = $("filters").hidden = $("found").hidden = false; refresh();
+  albumKey = key; mems = d.memories.sort((a, b) => a.date.localeCompare(b.date)); clips = (d.clips || []).sort((a, b) => b.date.localeCompare(a.date));
+  $("tabs").hidden = $("filters").hidden = $("found").hidden = false; refresh(); drawHome();
 }
 function lockScreen(vault){
   $("tabs").hidden = $("filters").hidden = $("found").hidden = true;
@@ -500,7 +707,7 @@ function lockScreen(vault){
     catch(x){ bad.textContent = "Mật khẩu chưa đúng."; b.disabled = false; pw.select(); return; }
     try{ await openAlbum(raw); }catch(x){ bad.textContent = "Chưa tải được album. Thử lại nhé."; b.disabled = false; return; }
     try{ (ck.checked ? localStorage : sessionStorage).setItem(KEEP, toB64(raw)); }catch(x){}
-    if(shown.length) go(1);
+    scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
   };
 }
 $("f-lock").onclick = () => { dropKey(); location.reload(); };
