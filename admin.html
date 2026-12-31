@@ -119,11 +119,11 @@ const el = (tag, text) => { const n = document.createElement(tag); if(text) n.te
 let token = "", branch = "main", head = "", mems = [], photos = [], editing = null, key = null, vault = null, dirty = false, busy = false;
 
 function say(text, err){ $("msg").hidden = !text; $("msg").textContent = text || ""; $("msg").className = err ? "err" : ""; }
-async function api(path, method = "GET", body, raw){
+async function api(path, method = "GET", body, accept = "application/vnd.github+json"){
   let r;
   try{
     r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}${path}`, { method, cache: "no-store",
-      headers: { Authorization: "Bearer " + token, Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+      headers: { Authorization: "Bearer " + token, Accept: accept, "X-GitHub-Api-Version": "2022-11-28" },
       body: body && JSON.stringify(body) });
   }catch(e){ throw new Error("Không kết nối được GitHub. Kiểm tra mạng rồi thử lại."); }
   if(!r.ok){
@@ -133,15 +133,21 @@ async function api(path, method = "GET", body, raw){
       : "GitHub báo lỗi " + r.status + ". Thử lại sau ít phút.");
     e.status = r.status; throw e;
   }
-  return raw ? r.arrayBuffer() : r.json();
+  return r.json();
 }
 const getHead = async () => (await api("/git/ref/heads/" + branch)).object.sha;
-async function getFile(path, sha){ try{ return await api(`/contents/${path}?ref=${sha}`, "GET", null, true); }catch(e){ if(e.status === 404) return null; throw e; } }
+/* Luôn đọc file ở dạng base64: kiểu "raw" của GitHub có thể đổi bảng mã và làm hỏng file mã hóa. */
+async function getFile(path, sha){
+  let f;
+  try{ f = await api(`/contents/${path}?ref=${sha}`, "GET", null, "application/vnd.github.object+json"); }catch(e){ if(e.status === 404) return null; throw e; }
+  if(f.encoding !== "base64" || !f.content) f = await api("/git/blobs/" + f.sha);   // file trên 1 MB
+  return fromB64(f.content);
+}
 async function readData(sha){
   let b = await getFile(FILE, sha);
   for(let i = 0; !b && i < 5; i++){ await new Promise(ok => setTimeout(ok, 1500)); b = await getFile(FILE, sha); }   // GitHub đôi khi chậm vài giây sau khi lưu
   if(b) try{ const m = JSON.parse(new TextDecoder().decode(await unseal(key, b))).memories; if(Array.isArray(m)) return m; }catch(e){}
-  throw new Error(`Không đọc được ${FILE} nên chưa thể lưu. Khôi phục bản cũ trong lịch sử GitHub trước.`);
+  throw new Error(b ? `File ${FILE} trên GitHub không giải mã được (${b.length} byte). Chưa có gì bị thay đổi.` : `Không tìm thấy file ${FILE} trên GitHub. Chưa có gì bị thay đổi.`);
 }
 const upload = async bytes => (await api("/git/blobs", "POST", { content: toB64(bytes), encoding: "base64" })).sha;
 const pack = list => seal(key, new TextEncoder().encode(JSON.stringify({ memories: list })));
@@ -178,7 +184,7 @@ const urls = new Map();
 async function link(im, p){
   try{
     if(p.url){ im.src = p.url; return; }
-    if(!urls.has(p.src)) urls.set(p.src, api(`/contents/${p.src}?ref=${head}`, "GET", null, true).then(b => unseal(key, b)).then(u => URL.createObjectURL(new Blob([u], { type: "image/jpeg" }))));
+    if(!urls.has(p.src)) urls.set(p.src, getFile(p.src, head).then(b => unseal(key, b)).then(u => URL.createObjectURL(new Blob([u], { type: "image/jpeg" }))));
     im.src = await urls.get(p.src);
   }catch(e){ urls.delete(p.src); }
 }
