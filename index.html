@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gửi em yêu</title>
+<meta name="claude:search" content="Trang web lãng mạn tặng người yêu, viết bằng HTML, CSS và JavaScript. Người xem mở phong thư để đọc thư tình, xem bộ đếm số ngày yêu nhau, bấm nút trả lời câu hỏi có yêu không với nút Không chạy trốn, và rút thẻ lý do yêu. Nền đỏ rượu vang với tim bay, chữ viết tay.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Be+Vietnam+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#6d1230,#3a0716);--deep:light-dark(#4d0b21,#24040d);--pink:#f9c9d4;--paper:#fff6f0;--ink:#fff;--gold:#ffd36b;--wine:#7a1433}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Dancing Script",cursive;font-weight:700;line-height:1.05;margin:0 0 .3em}
+h2{font-size:clamp(34px,6vw,50px);color:var(--pink)}
+section{position:relative;z-index:1;padding:72px 16px;text-align:center}
+.wrap{max-width:900px;margin:0 auto}
+button{font:inherit;cursor:pointer;min-height:44px;border:0;border-radius:999px;padding:10px 26px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<style>
+#hero{min-height:100svh;display:grid;place-items:center;padding-top:40px}
+#hero h1{font-size:clamp(44px,9vw,76px)}
+#hero p.sub{color:var(--pink);margin:0 0 28px}
+.env{position:relative;width:min(340px,86vw);aspect-ratio:3/2;margin:0 auto;cursor:pointer;perspective:900px}
+.env .back{position:absolute;inset:0;background:#e98aa0;border-radius:10px;box-shadow:0 20px 50px #0006}
+.env .front{position:absolute;inset:0;border-radius:10px;background:
+ linear-gradient(to top right,#f6a9ba 50%,transparent 50%) left/50% 100% no-repeat,
+ linear-gradient(to top left,#f6a9ba 50%,transparent 50%) right/50% 100% no-repeat;z-index:3}
+.env .flap{position:absolute;inset:0 0 auto;height:62%;background:#f2a0b3;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s ease;z-index:4}
+.env .seal{position:absolute;left:50%;top:52%;translate:-50% -50%;width:54px;height:54px;border-radius:50%;background:var(--wine);display:grid;place-items:center;z-index:5;box-shadow:0 4px 10px #0005;transition:opacity .3s}
+.env .seal svg{width:26px;fill:var(--pink)}
+.env .card{position:absolute;left:6%;right:6%;top:8%;height:84%;background:var(--paper);border-radius:6px;z-index:2;transition:transform .8s .4s ease}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.open .seal{opacity:0}
+.env.open .card{transform:translateY(-55%)}
+.hint{margin-top:22px;font-size:14px;color:var(--pink);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.letter{display:none;max-width:620px;margin:34px auto 0;background:var(--paper);color:#4a1222;border-radius:14px;padding:32px 28px;text-align:left;box-shadow:0 24px 60px #0007;animation:rise .8s ease both}
+.letter.show{display:block}
+.letter h3{font:700 34px/1.1 "Dancing Script",cursive;color:var(--wine);margin:0 0 12px}
+.letter p{margin:0 0 12px;white-space:pre-line}
+.letter .sign{font:700 28px "Dancing Script",cursive;color:var(--wine);text-align:right;margin:16px 0 0}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+</style>
+<section id="hero">
+ <div class="wrap">
+  <h1 id="title">Gửi em yêu</h1>
+  <p class="sub" id="subtitle">Anh có một lá thư muốn gửi em…</p>
+  <div class="env" id="env" role="button" tabindex="0" aria-label="Mở phong thư">
+   <div class="back"></div><div class="card"></div><div class="front"></div><div class="flap"></div>
+   <div class="seal"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C.3 8.4 2.2 4 6.2 4c2.3 0 3.6 1.3 4.6 2.7h2.4C14.2 5.3 15.5 4 17.8 4c4 0 5.9 4.4 4.2 7.7C19.5 16.4 12 21 12 21z"/></svg></div>
+  </div>
+  <p class="hint" id="hint">Chạm vào phong thư để mở</p>
+  <article class="letter" id="letter" aria-live="polite">
+   <h3 id="lt-hello"></h3>
+   <p id="lt-body"></p>
+   <p class="sign" id="lt-sign"></p>
+  </article>
+ </div>
+</section>
+
+<style>
+#count{background:var(--deep)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:620px;margin:20px auto}
+.nums div{background:#ffffff14;border-radius:14px;padding:16px 4px}
+.nums b{display:block;font:700 clamp(30px,7vw,52px)/1 "Be Vietnam Pro";color:var(--gold)}
+.nums span{font-size:13px;color:var(--pink)}
+.since{color:var(--pink);font-size:15px}
+.since input{font:16px inherit;padding:8px 10px;border-radius:10px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;margin-left:6px;min-height:44px}
+</style>
+<section id="count">
+ <div class="wrap">
+  <h2>Mình đã bên nhau</h2>
+  <div class="nums">
+   <div><b id="d">0</b><span>ngày</span></div>
+   <div><b id="h">0</b><span>giờ</span></div>
+   <div><b id="m">0</b><span>phút</span></div>
+   <div><b id="s">0</b><span>giây</span></div>
+  </div>
+  <label class="since">Từ ngày <input type="date" id="start"></label>
+ </div>
+</section>
+
+<style>
+#memories{overflow-x:clip}#memories [hidden]{display:none}
+.lock{width:min(320px,100%);margin-top:14px}
+.lock input[type=password]{width:100%;font:16px "Be Vietnam Pro",system-ui,sans-serif;min-height:46px;border-radius:10px;border:1px solid #f9c9d488;background:#4d0b21;color:#fff;padding:8px 14px;text-align:center}
+.lock input::placeholder{color:#f9c9d4cc}
+.lock label{display:flex;gap:8px;justify-content:center;align-items:center;font-size:15px;margin-top:12px;min-height:32px}.lock label input{width:20px;height:20px;accent-color:var(--gold)}
+.lock .bad{color:var(--gold);min-height:26px;margin-top:10px}
+.tabs{display:inline-flex;background:#ffffff1f;border-radius:999px;padding:4px;margin:14px 0 16px}
+.tabs button{background:none;color:#fff;padding:6px 18px;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--gold);color:#4a1222;font-weight:600}
+.filters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.filters select,.filters input,.filters button{font:16px "Be Vietnam Pro",system-ui,sans-serif;min-height:44px;border-radius:10px;border:1px solid #ffffff55;background:var(--deep);color:#fff;padding:8px 12px;max-width:100%}
+.filters input{width:210px}.filters input::placeholder{color:#f9c9d4cc}
+.filters select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#found{color:var(--pink);font-size:15px;margin:14px 0 18px}
+#memories .empty{color:var(--pink);margin-top:20px}
+.booknav{display:flex;justify-content:center;align-items:center;gap:14px;margin:0 0 18px}
+.booknav button{background:#ffffff1f;color:#fff;font-size:15px;padding:8px 18px}
+.booknav button:disabled{opacity:.35;cursor:default}
+.booknav span{min-width:62px;font-variant-numeric:tabular-nums}
+.book{position:relative;max-width:900px;margin:0 auto;perspective:2200px;text-align:left;color:#4a1222}
+.spread{display:grid;grid-template-columns:1fr 1fr;min-height:600px;border-radius:12px;box-shadow:0 0 0 8px #430a1d,0 26px 60px #0008}
+.page{position:relative;background:var(--paper);padding:26px 26px 48px;display:flex;flex-direction:column}
+.page.pl{border-radius:10px 0 0 10px;background:linear-gradient(to left,#c9a69a66,transparent 34px) var(--paper);justify-content:center}
+.page.pr{border-radius:0 10px 10px 0;background:linear-gradient(to right,#c9a69a66,transparent 34px) var(--paper);padding-left:38px}
+.no{position:absolute;bottom:14px;font-size:13px;color:#8d3350}.pl .no{left:26px}.pr .no{right:26px}
+.when{margin:0;font-size:14px;color:#8d3350}
+.page h3{font:700 clamp(32px,4.4vw,42px)/1.15 "Dancing Script",cursive;color:var(--wine);margin:4px 0 10px;overflow-wrap:anywhere}
+.page .txt{margin:0;white-space:pre-line;overflow-wrap:anywhere;line-height:30px;background:repeating-linear-gradient(transparent 0 29px,#e6c5c4 29px 30px)}
+.tag{align-self:flex-start;background:#f9c9d4;color:#6d1230;border-radius:999px;padding:3px 12px;font-size:13px;margin:0 0 12px}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pics button{position:relative;padding:7px 7px 22px;border-radius:3px;background:#fff;box-shadow:0 4px 12px #4a122240;aspect-ratio:5/6;transform:rotate(-1.4deg);transition:transform .2s}
+.pics button:nth-child(even){transform:rotate(1.2deg)}.pics button:hover{transform:scale(1.02)}
+.pics img,.quick img,.wall img{width:100%;height:100%;object-fit:cover;display:block;background:#eccfd5}
+.pics.one{grid-template-columns:1fr}.pics.one button{aspect-ratio:auto}.pics.one img{height:auto;max-height:480px}
+.pics.two{grid-template-columns:1fr;justify-items:center}.pics.two button{width:78%;aspect-ratio:6/5}
+.pics.three button:first-child{grid-column:1/-1;aspect-ratio:7/5}
+.more{position:absolute;inset:7px 7px 22px;display:grid;place-items:center;background:#4a1222a6;color:#fff;font-size:28px;font-weight:600}
+.nopic{margin:auto;font-size:90px;line-height:1;color:#f1c3cd}
+.cover{grid-column:1/-1;border-radius:10px;background:var(--wine);color:var(--pink);display:grid;place-content:center;justify-items:center;text-align:center;padding:40px 24px;border-left:26px solid #5a0d25}
+.cover h3{font:700 clamp(42px,8vw,68px)/1.1 "Dancing Script",cursive;color:var(--gold);margin:0 0 12px}
+.cover p{margin:0 0 4px}.cover button{background:var(--gold);color:#4a1222;font-weight:600;margin-top:24px}
+.leaf{position:absolute;top:0;bottom:0;width:50%;transform-style:preserve-3d;z-index:3;pointer-events:none}
+.leaf.fwd{left:50%;transform-origin:left}.leaf.bwd{left:0;transform-origin:right}.leaf.all{left:0;width:100%;transform-origin:left}
+.leaf>*{position:absolute;inset:0;backface-visibility:hidden;overflow:hidden}
+.leaf>.back{transform:rotateY(180deg)}
+.month{font:700 32px/1.2 "Dancing Script",cursive;color:var(--gold);margin:28px 0 12px;text-align:left}
+.quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;text-align:left}
+.quick button{padding:0;border-radius:12px;overflow:hidden;background:var(--paper);color:#4a1222;text-align:left;display:flex;flex-direction:column}
+.quick img,.quick .nopic{width:100%;height:auto;aspect-ratio:4/3;margin:0;display:grid;place-items:center;font-size:48px}
+.quick span{padding:10px 12px 14px}.quick b,.quick small{display:block}.quick small{color:#8d3350}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.wall button{padding:0;border-radius:8px;overflow:hidden;aspect-ratio:1}
+@media(max-width:700px){
+ .spread{grid-template-columns:1fr;grid-template-rows:auto 1fr;min-height:0;box-shadow:0 0 0 5px #430a1d,0 20px 40px #0008}
+ .page.pl{border-radius:10px 10px 0 0;background:var(--paper);padding:20px 18px 6px}.page.pl .no{display:none}
+ .page.pr{border-radius:0 0 10px 10px;background:var(--paper);padding:14px 18px 46px}
+ .cover{min-height:440px;border-left-width:16px}
+ .quick{grid-template-columns:repeat(2,minmax(0,1fr))}.wall{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .filters select{flex:1 1 40%}#f-stage{flex-basis:100%}.filters input{flex:1 1 55%}.booknav button{padding:8px 14px}
+}
+#viewer{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#1c040bf2;color:#fff}
+#viewer img{position:absolute;inset:56px 0 84px;margin:auto;max-width:100%;max-height:calc(100dvh - 140px)}
+#viewer p{position:absolute;left:16px;right:16px;bottom:16px;margin:0;text-align:center;font-size:15px}
+#viewer button{position:absolute;width:48px;height:48px;padding:0;background:#4a1222cc;color:#fff;font-size:26px;line-height:1;z-index:1}
+#v-close{top:8px;right:12px}#v-prev{left:8px;top:calc(50% - 24px)}#v-next{right:8px;top:calc(50% - 24px)}
+</style>
+<section id="memories">
+ <div class="wrap">
+  <h2>Khoảnh khắc của chúng mình</h2>
+  <div class="tabs" id="tabs" hidden role="group" aria-label="Kiểu xem">
+   <button data-v="book">Cuốn sổ</button><button data-v="quick">Xem nhanh</button><button data-v="wall">Tất cả ảnh</button>
+  </div>
+  <div class="filters" id="filters" hidden>
+   <select id="f-year" aria-label="Lọc theo năm"></select>
+   <select id="f-month" aria-label="Lọc theo tháng"></select>
+   <select id="f-stage" aria-label="Lọc theo giai đoạn"></select>
+   <input type="search" id="f-q" placeholder="Tìm kỷ niệm, nơi chốn" aria-label="Tìm kỷ niệm">
+   <button id="f-rand">Ngẫu nhiên</button>
+   <button id="f-clear" hidden>Xóa lọc</button>
+   <button id="f-lock">Khóa sổ</button>
+  </div>
+  <p id="found" role="status"></p>
+  <div id="album"><p class="empty">Đang mở sổ…</p></div>
+ </div>
+</section>
+<dialog id="viewer" aria-label="Xem ảnh">
+ <button id="v-close" aria-label="Đóng">×</button>
+ <button id="v-prev" aria-label="Ảnh trước">‹</button>
+ <button id="v-next" aria-label="Ảnh sau">›</button>
+ <img id="v-img" alt="">
+ <p id="v-cap"></p>
+</dialog>
+
+<style>
+#ask .arena{position:relative;height:200px;max-width:520px;margin:20px auto 0}
+#yes{background:var(--gold);color:#4a1222;font-weight:600;font-size:18px;position:absolute;left:22%;top:40%;transition:transform .2s}
+#no{background:#ffffff22;color:#fff;position:absolute;left:58%;top:40%;transition:left .25s,top .25s}
+#ask .answer{display:none;font:700 clamp(30px,6vw,46px)/1.2 "Dancing Script",cursive;color:var(--gold);animation:rise .6s both}
+#ask.done .arena{display:none}#ask.done .answer{display:block}
+</style>
+<section id="ask">
+ <div class="wrap">
+  <h2>Em có thương anh không?</h2>
+  <div class="arena" id="arena">
+   <button id="yes">Có chứ ❤</button>
+   <button id="no">Không</button>
+  </div>
+  <p class="answer">Anh biết mà! Anh cũng thương em nhiều lắm 💕</p>
+ </div>
+</section>
+
+<style>
+#reasons{background:var(--deep)}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:24px}
+.r{aspect-ratio:3/4;border-radius:16px;background:var(--pink);color:var(--wine);display:grid;place-items:center;padding:14px;font-weight:600;font-size:15px;transition:transform .4s,background .4s;box-shadow:0 10px 24px #0004}
+.r.closed{background:var(--wine);color:var(--pink);font:700 40px "Dancing Script",cursive}
+.r:hover{transform:translateY(-4px) rotate(-1deg)}
+footer{position:relative;z-index:1;text-align:center;padding:40px 16px 60px;color:var(--pink);font:700 26px "Dancing Script",cursive}
+</style>
+<section id="reasons">
+ <div class="wrap">
+  <h2>Những lý do anh yêu em</h2>
+  <p class="since">Chạm vào từng thẻ nhé</p>
+  <div class="deck" id="deck"></div>
+ </div>
+</section>
+<footer id="foot">Mãi yêu em ♥</footer>
+
+<script>
+{
+/* ===== SỬA NỘI DUNG Ở ĐÂY ===== */
+const CONFIG = {
+  ten: "Em yêu",                 // tên/biệt danh người yêu
+  tenAnh: "Anh",                 // tên của bạn
+  ngayBatDau: "2026-12-13",      // ngày bắt đầu yêu (YYYY-MM-DD)
+  thu: `Cảm ơn em đã đến bên anh, làm những ngày bình thường trở nên đặc biệt.
+Có em, anh thấy mình muốn cố gắng hơn mỗi ngày.
+Dù sau này có chuyện gì, anh mong mình vẫn luôn được như những ngày đầu.`,
+  lyDo: ["Nụ cười của em", "Răng khểnh của em", "Em khiến anh được là chính mình", "Em làm anh cười mỗi ngày",
+         "Giọng nói của em", "Em rất kiên nhẫn với anh", "Ở bên em anh thấy bình yên", "Vì em là em"]
+};
+/* ============================== */
+
+const $ = id => document.getElementById(id);
+$("title").textContent = "Gửi " + CONFIG.ten;
+$("lt-hello").textContent = CONFIG.ten + " thân yêu,";
+$("lt-body").textContent = CONFIG.thu;
+$("lt-sign").textContent = "— " + CONFIG.tenAnh;
+
+// Phong thư
+const env = $("env");
+function openEnv(){
+  if(env.classList.contains("open")) return;
+  env.classList.add("open"); $("hint").style.display="none";
+  setTimeout(()=>{ $("letter").classList.add("show"); burst(innerWidth/2, innerHeight/2, 40); }, 1100);
+}
+env.addEventListener("click", openEnv);
+env.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openEnv(); } });
+
+// Bộ đếm ngày
+const startIn = $("start");
+let start = CONFIG.ngayBatDau;
+try{ start = localStorage.getItem("loveStart") || start; }catch(e){}
+startIn.value = start;
+startIn.addEventListener("change", ()=>{ start = startIn.value; try{ localStorage.setItem("loveStart", start); }catch(e){} tick(); });
+function tick(){
+  const [y,mo,d] = (start||CONFIG.ngayBatDau).split("-").map(Number);
+  let diff = Math.max(0, (Date.now() - new Date(y, mo-1, d)) / 1000);
+  $("d").textContent = Math.floor(diff/86400);
+  $("h").textContent = Math.floor(diff%86400/3600);
+  $("m").textContent = Math.floor(diff%3600/60);
+  $("s").textContent = Math.floor(diff%60);
+}
+tick(); setInterval(tick, 1000);
+
+// Nút Có / Không
+const no = $("no"), yes = $("yes"), arena = $("arena");
+let scale = 1;
+function flee(){
+  const a = arena.getBoundingClientRect();
+  no.style.left = Math.random()*(a.width - no.offsetWidth) + "px";
+  no.style.top = Math.random()*(a.height - no.offsetHeight) + "px";
+  scale = Math.min(scale + .15, 2.2); yes.style.transform = `scale(${scale})`;
+}
+no.addEventListener("mouseenter", flee);
+no.addEventListener("touchstart", e=>{ e.preventDefault(); flee(); }, {passive:false});
+no.addEventListener("click", flee);
+yes.addEventListener("click", ()=>{
+  const r = yes.getBoundingClientRect();
+  $("ask").classList.add("done"); burst(r.left + r.width/2, r.top, 80);
+});
+
+// Thẻ lý do
+const deck = $("deck");
+deck.innerHTML = CONFIG.lyDo.map((_, i)=>`<button class="r closed" data-i="${i}" aria-label="Mở thẻ ${i+1}">♥</button>`).join("");
+deck.addEventListener("click", e=>{
+  const b = e.target.closest(".r"); if(!b || !b.classList.contains("closed")) return;
+  b.classList.remove("closed"); b.textContent = CONFIG.lyDo[b.dataset.i];
+  const r = b.getBoundingClientRect(); burst(r.left + r.width/2, r.top + r.height/2, 14);
+});
+
+// Tim bay
+const cv = $("sky"), cx = cv.getContext("2d");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let hearts = [];
+function size(){ cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+const ro = new ResizeObserver(size); ro.observe(document.body);
+function heart(x, y, s, c, a){
+  cx.save(); cx.globalAlpha = a; cx.fillStyle = c; cx.translate(x, y); cx.scale(s/16, s/16);
+  cx.beginPath(); cx.moveTo(0,5); cx.bezierCurveTo(-8,-2,-6,-10,0,-5); cx.bezierCurveTo(6,-10,8,-2,0,5); cx.fill(); cx.restore();
+}
+const colors = ["#f9c9d4","#ff8fab","#ffd36b","#ff5c8a"];
+function add(x, y, burstMode){
+  hearts.push({ x, y, s: 8 + Math.random()*18, c: colors[Math.random()*4|0],
+    vx: burstMode ? (Math.random()-.5)*8 : (Math.random()-.5)*.4,
+    vy: burstMode ? -Math.random()*8 - 2 : -.4 - Math.random()*.8,
+    a: burstMode ? 1 : .25 + Math.random()*.35, g: burstMode ? .15 : 0, life: burstMode ? 90 : 1e9 });
+}
+function burst(x, y, n){ if(still) return; for(let i=0;i<n;i++) add(x, y, true); }
+function loop(){
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  if(Math.random() < .06 && hearts.length < 120) add(Math.random()*innerWidth, innerHeight + 20, false);
+  hearts = hearts.filter(h => h.y > -40 && h.life-- > 0);
+  for(const h of hearts){ h.vy += h.g; h.x += h.vx; h.y += h.vy; if(h.g) h.a *= .985; heart(h.x, h.y, h.s, h.c, h.a); }
+  requestAnimationFrame(loop);
+}
+if(!still) loop();
+
+// Album kỷ niệm: dữ liệu đã mã hóa, do admin.html ghi vào data/ và photos/
+/* Mã hóa AES-256-GCM. Khóa album được bọc bằng khóa sinh từ mật khẩu (PBKDF2). */
+const toB64 = u => { let s = ""; for(let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const aes = raw => crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+async function passKey(pw, salt, iter){
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw.trim().normalize("NFC")), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations: iter }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function unseal(key, buf){ const u = new Uint8Array(buf); return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.subarray(0, 12) }, key, u.subarray(12))); }
+const KEEP = "albumKey:" + location.pathname.split("/")[1];
+const getKey = () => { try{ return sessionStorage.getItem(KEEP) || localStorage.getItem(KEEP); }catch(e){ return null; } };
+const dropKey = () => { try{ sessionStorage.removeItem(KEEP); localStorage.removeItem(KEEP); }catch(e){} };
+let albumKey = null; const urls = new Map(), jobs = new Map();
+function photoUrl(p){
+  if(!jobs.has(p.src)){
+    const job = fetch(p.src).then(r => { if(!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => unseal(albumKey, b))
+      .then(u => { const x = URL.createObjectURL(new Blob([u], { type: "image/jpeg" })); urls.set(p.src, x); return x; });
+    job.catch(() => jobs.delete(p.src)); jobs.set(p.src, job);
+  }
+  return jobs.get(p.src);
+}
+const seen = new IntersectionObserver(es => { for(const e of es) if(e.isIntersecting){ seen.unobserve(e.target); photoUrl(e.target.photo).then(x => { e.target.src = x; }, () => {}); } }, { rootMargin: "400px" });
+function show(im, p){ if(urls.has(p.src)) im.src = urls.get(p.src); else{ im.photo = p; seen.observe(im); } }
+const el = (tag, cls, text) => { const n = document.createElement(tag); if(cls) n.className = cls; if(text) n.textContent = text; return n; };
+const vnDate = s => s.split("-").reverse().join("/");
+const dayNo = s => Math.round((Date.parse(s) - Date.parse(CONFIG.ngayBatDau)) / 864e5) + 1;
+let mems = [], shown = [], mode = "book", at = 0, flip = null;   // at: 0 là bìa, 1..n là kỷ niệm
+const fold = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+const F = { year: $("f-year"), month: $("f-month"), stage: $("f-stage"), q: $("f-q") };
+const filtering = () => Object.values(F).some(f => f.value);
+const pick = { year: m => m.date.slice(0, 4), month: m => m.date.slice(5, 7), stage: m => m.stage || "" };
+function match(m, skip){
+  for(const k in pick) if(k !== skip && F[k].value && pick[k](m) !== F[k].value) return false;
+  const q = fold(F.q.value.trim());
+  return !q || fold([m.title, m.place, m.text, m.stage, vnDate(m.date)].join(" ")).includes(q);
+}
+function options(k, all, name){
+  const cur = F[k].value, n = new Map();
+  if(cur) n.set(cur, 0);
+  for(const m of mems) if(pick[k](m) && match(m, k)) n.set(pick[k](m), (n.get(pick[k](m)) || 0) + 1);
+  const keys = [...n.keys()]; if(k !== "stage") keys.sort();
+  F[k].replaceChildren(new Option(all, ""), ...keys.map(v => new Option(`${name(v)} (${n.get(v)})`, v)));
+  F[k].value = cur;
+}
+function refresh(){
+  options("year", "Mọi năm", v => "Năm " + v);
+  options("month", "Mọi tháng", v => "Tháng " + +v);
+  options("stage", "Mọi giai đoạn", v => v);
+  shown = mems.filter(m => match(m)); at = filtering() ? 1 : 0;
+  $("f-clear").hidden = !filtering();
+  $("found").textContent = `${shown.length} kỷ niệm, ${shown.reduce((s, m) => s + m.photos.length, 0)} ảnh`;
+  draw();
+}
+function draw(){
+  flip = null;
+  for(const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.v === mode);
+  const box = $("album");
+  if(!shown.length) return box.replaceChildren(el("p", "empty", mems.length ? "Không có kỷ niệm nào khớp. Thử đổi bộ lọc nhé." : "Những khoảnh khắc đầu tiên sắp có ở đây…"));
+  box.replaceChildren(...(mode === "book" ? drawBook() : byMonth(mode === "quick" ? quickCard : wallPics, mode)));
+}
+function photo(p, m, i){
+  const b = el("button"), im = el("img"); b.setAttribute("aria-label", `Xem ảnh ${i+1}: ${m.title}`);
+  im.alt = ""; if(p.w){ im.width = p.w; im.height = p.h; } show(im, p); b.append(im); b.onclick = () => view(m, i); return b;
+}
+function byMonth(make, cls){
+  const out = []; let key = "", grid;
+  for(const m of shown){
+    const k = m.date.slice(0, 7), items = make(m); if(!items.length) continue;
+    if(k !== key){ key = k; grid = el("div", cls); out.push(el("h3", "month", `Tháng ${+k.slice(5)} năm ${k.slice(0, 4)}`), grid); }
+    grid.append(...items);
+  }
+  return out.length ? out : [el("p", "empty", "Các kỷ niệm này chưa có ảnh.")];
+}
+const wallPics = m => m.photos.map((p, i) => photo(p, m, i));
+function quickCard(m){
+  const b = el("button"), t = el("span"), p = m.photos[0]; let im = el("i", "nopic", "♥");
+  if(p){ im = el("img"); im.alt = ""; show(im, p); }
+  t.append(el("small", "", vnDate(m.date)), el("b", "", m.title)); if(m.place) t.append(el("small", "", m.place));
+  b.append(im, t); b.onclick = () => openAt(m); return [b];
+}
+function openAt(m){ mode = "book"; at = shown.indexOf(m) + 1; draw(); $("tabs").scrollIntoView({ behavior: still ? "auto" : "smooth" }); }
+
+function pages(i){
+  if(!i){
+    const c = el("div", "cover"), b = el("button", "", "Mở sổ"); b.onclick = () => go(1);
+    c.append(el("h3", "", "Cuốn sổ của chúng mình"), el("p", "", `${CONFIG.ten} & ${CONFIG.tenAnh}`), el("p", "", `Từ ${vnDate(CONFIG.ngayBatDau)}`), b);
+    return [c];
+  }
+  const m = shown[i-1], l = el("div", "page pl"), r = el("div", "page pr"), ps = m.photos, n = dayNo(m.date);
+  if(ps.length){
+    const g = el("div", "pics " + (["", "one", "two", "three"][ps.length] || ""));
+    ps.slice(0, 4).forEach((p, k) => { const b = photo(p, m, k); if(k === 3 && ps.length > 4) b.append(el("span", "more", "+" + (ps.length - 4))); g.append(b); });
+    l.append(g);
+  }else l.append(el("span", "nopic", "♥"));
+  if(m.stage) r.append(el("p", "tag", m.stage));
+  r.append(el("p", "when", [vnDate(m.date), n > 0 && "ngày thứ " + n + " bên nhau", m.place].filter(Boolean).join(", ")), el("h3", "", m.title));
+  if(m.text) r.append(el("p", "txt", m.text));
+  l.append(el("span", "no", 2*i - 1)); r.append(el("span", "no", 2*i));
+  return [l, r];
+}
+let book, spread, prev, next, pos;
+function drawBook(){
+  const nav = el("div", "booknav"); prev = el("button", "", "‹ Trước"); next = el("button", "", "Sau ›"); pos = el("span");
+  prev.onclick = () => go(at - 1); next.onclick = () => go(at + 1); nav.append(prev, pos, next);
+  book = el("div", "book"); spread = el("div", "spread"); spread.append(...pages(at)); book.append(spread);
+  let x0 = 0, y0 = 0;
+  book.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+  book.addEventListener("touchend", e => { const t = e.changedTouches[0], dx = t.clientX - x0; if(Math.abs(dx) > 60 && Math.abs(dx) > 2*Math.abs(t.clientY - y0)) go(at + (dx < 0 ? 1 : -1)); });
+  sync(); return [nav, book];
+}
+const low = () => filtering() ? 1 : 0;   // khi đang lọc thì bỏ qua bìa
+function sync(){
+  prev.disabled = at <= low(); next.disabled = at >= shown.length; pos.textContent = at ? `${at} / ${shown.length}` : "Bìa";
+  for(const m of [shown[at-2], shown[at]]) if(m) for(const p of m.photos.slice(0, 4)) photoUrl(p).catch(() => {});
+}
+function go(i){
+  if(i < low() || i > shown.length || i === at) return;
+  if(flip) flip.finish();
+  const fwd = i > at, old = [...spread.children], now = pages(i), was = at; at = i;
+  if(still){ spread.replaceChildren(...now); return sync(); }
+  const whole = innerWidth <= 700 || !was || !i, leaf = el("div", "leaf " + (whole ? "all" : fwd ? "fwd" : "bwd"));
+  let end;
+  if(whole){
+    // Bìa và điện thoại: lật cả trang
+    const s = el("div", "spread"); s.style.minHeight = "0"; s.style.boxShadow = "none"; leaf.append(s);
+    if(fwd){ s.append(...old); spread.replaceChildren(...now); end = () => {}; }
+    else{ s.append(...now); end = () => spread.replaceChildren(...now); }
+  }else{
+    const back = el("div", "back"), front = el("div"), c = n => { const k = n.cloneNode(true); k.style.height = "100%"; return k; };
+    front.append(c(fwd ? old[1] : old[0])); back.append(c(fwd ? now[0] : now[1])); leaf.append(front, back);
+    spread.replaceChildren(...(fwd ? [old[0], now[1]] : [now[0], old[1]]));
+    end = () => spread.replaceChildren(...now);
+  }
+  book.append(leaf); sync();
+  const a = "rotateY(0)", z = whole ? "rotateY(-105deg)" : fwd ? "rotateY(-180deg)" : "rotateY(180deg)";
+  const f = flip = leaf.animate({ transform: whole && !fwd ? [z, a] : [a, z] }, { duration: 650, easing: "ease-in-out" });
+  const done = () => { if(!leaf.isConnected) return; end(); leaf.remove(); if(flip === f) flip = null; };
+  f.finish = () => { f.cancel(); done(); };
+  f.addEventListener("finish", done);
+}
+for(const b of $("tabs").children) b.onclick = () => { mode = b.dataset.v; draw(); };
+for(const k in F) F[k].addEventListener("input", refresh);
+$("f-clear").onclick = () => { for(const k in F) F[k].value = ""; refresh(); };
+$("f-rand").onclick = () => { if(!shown.length) return; let i; do i = 1 + Math.floor(Math.random() * shown.length); while(i === at && shown.length > 1); if(mode === "book") go(i); else openAt(shown[i-1]); };
+$("memories").addEventListener("keydown", e => { if(mode !== "book" || !shown.length || e.target.matches("input,select")) return; if(e.key === "ArrowLeft") go(at - 1); if(e.key === "ArrowRight") go(at + 1); });
+const viewer = $("viewer"); let vm, vi = 0, tx = 0;
+function view(m, i){
+  vm = m; vi = (i + m.photos.length) % m.photos.length;
+  const p = m.photos[vi], im = $("v-img"); im.alt = m.title; im.style.visibility = "hidden";
+  photoUrl(p).then(x => { if(vm === m && m.photos[vi] === p){ im.src = x; im.style.visibility = ""; } }, () => {});
+  $("v-cap").textContent = `${m.title}, ${vnDate(m.date)}` + (m.photos.length > 1 ? ` (${vi+1}/${m.photos.length})` : "");
+  $("v-prev").hidden = $("v-next").hidden = m.photos.length < 2;
+  if(!viewer.open) viewer.showModal();
+}
+$("v-close").onclick = () => viewer.close();
+$("v-prev").onclick = () => view(vm, vi - 1);
+$("v-next").onclick = () => view(vm, vi + 1);
+viewer.addEventListener("click", e => { if(e.target === viewer) viewer.close(); });
+viewer.addEventListener("keydown", e => { if(e.key === "ArrowLeft") view(vm, vi - 1); if(e.key === "ArrowRight") view(vm, vi + 1); });
+viewer.addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, {passive:true});
+viewer.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - tx; if(Math.abs(dx) > 50) view(vm, vi + (dx < 0 ? 1 : -1)); });
+async function openAlbum(raw){
+  const key = await aes(raw), r = await fetch("data/album.bin?v=" + Date.now()); if(!r.ok) throw new Error("net");
+  const d = JSON.parse(new TextDecoder().decode(await unseal(key, await r.arrayBuffer())));
+  albumKey = key; mems = d.memories.sort((a, b) => a.date.localeCompare(b.date));
+  $("tabs").hidden = $("filters").hidden = $("found").hidden = false; refresh();
+}
+function lockScreen(vault){
+  $("tabs").hidden = $("filters").hidden = $("found").hidden = true;
+  const bk = el("div", "book"), sp = el("div", "spread"), c = el("div", "cover"), f = el("form", "lock"), pw = el("input"), lb = el("label"), ck = el("input"), bad = el("p", "bad"), b = el("button", "", "Mở sổ");
+  pw.type = "password"; pw.required = true; pw.placeholder = "Mật khẩu của hai đứa"; pw.autocomplete = "current-password"; pw.setAttribute("aria-label", "Mật khẩu");
+  ck.type = "checkbox"; lb.append(ck, "Nhớ trên máy này"); bad.setAttribute("role", "alert"); b.style.marginTop = "0";
+  f.append(pw, lb, bad, b); c.append(el("h3", "", "Cuốn sổ của chúng mình"), el("p", "", "Cuốn sổ này có khóa."), f); sp.append(c); bk.append(sp); $("album").replaceChildren(bk);
+  f.onsubmit = async e => {
+    e.preventDefault(); b.disabled = true; bad.textContent = "Đang mở…";
+    let raw;
+    try{ raw = await unseal(await passKey(pw.value, fromB64(vault.salt), vault.iter), fromB64(vault.key)); }
+    catch(x){ bad.textContent = "Mật khẩu chưa đúng."; b.disabled = false; pw.select(); return; }
+    try{ await openAlbum(raw); }catch(x){ bad.textContent = "Chưa tải được album. Thử lại nhé."; b.disabled = false; return; }
+    try{ (ck.checked ? localStorage : sessionStorage).setItem(KEEP, toB64(raw)); }catch(x){}
+    if(shown.length) go(1);
+  };
+}
+$("f-lock").onclick = () => { dropKey(); location.reload(); };
+(async () => {
+  const fail = t => $("album").replaceChildren(el("p", "empty", t));
+  try{
+    const r = await fetch("data/vault.json?v=" + Date.now());
+    if(r.status === 404) return fail("Cuốn sổ sắp được mở…");
+    if(!r.ok) throw r.status;
+    const vault = await r.json(), k = getKey();
+    if(k) try{ return await openAlbum(fromB64(k)); }catch(e){ if(e.message === "net") throw e; dropKey(); }
+    lockScreen(vault);
+  }catch(e){ fail("Chưa mở được album. Thử tải lại trang nhé."); }
+})();
+}
+</script>
+</body>
+</html>
